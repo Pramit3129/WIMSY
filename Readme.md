@@ -2,7 +2,7 @@
 
 <div align="center">
   <img src="https://img.shields.io/badge/Challenge-In%20Progress-blue?style=for-the-badge" alt="Challenge Status"/>
-  <img src="https://img.shields.io/badge/Days%20Completed-11%2F30-green?style=for-the-badge" alt="Progress"/>
+  <img src="https://img.shields.io/badge/Days%20Completed-12%2F30-green?style=for-the-badge" alt="Progress"/>
   <img src="https://img.shields.io/badge/Made%20with-Murf%20AI-orange?style=for-the-badge" alt="Made with Murf AI"/>
   <img src="https://img.shields.io/badge/Transcription-AssemblyAI-purple?style=for-the-badge" alt="AssemblyAI"/>
   <img src="https://img.shields.io/badge/LLM-Gemini--2.5--flash-blue?style=for-the-badge" alt="Gemini LLM"/>
@@ -25,15 +25,12 @@ The goal is to create a voice agent that can:
 ### ✨ Key Features (So Far)
 
 - RESTful API server with FastAPI
-- Text-to-Speech conversion via Murf AI
-- Echo Bot with audio recording and playback
-- Audio file uploads with progress visualization
-- Server-side transcription using AssemblyAI
-- Live real-time transcription during recording
-- WebSocket-based streaming for continuous transcription
-- Persistent transcript history with clear functionality
-- AI-powered text responses via Google's Gemini 2.5 flash model
-- Conversational chat history with session IDs
+- Conversational agent UI (revamped Day 12)
+- Single smart record button (Start/Stop)
+- Animated, prominent record button
+- Audio playback is seamless and automatic
+- Responsive, modern layout with improved spacing and colors
+- Session-based chat history with contextual LLM responses
 - End-to-end voice chat: speak, transcribe, LLM, TTS, audio reply
 - Robust error handling with fallback audio responses
 - Clean separation of concerns with model-view-controller pattern
@@ -177,6 +174,7 @@ To get WIMSY running locally, follow these steps:
   * Achieved a complete working conversational bot with persistent memory
   * Demo video posted on LinkedIn
 
+
 * **Day 11:** 🛡️ **Robust Error Handling & Fallback Responses**
   * Added comprehensive try-catch blocks throughout backend endpoints
   * Implemented graceful error handling for STT, LLM, and TTS failures
@@ -185,7 +183,17 @@ To get WIMSY running locally, follow these steps:
   * Tested error scenarios by simulating API key failures and service outages
   * Improved application reliability and user experience
 
-* **Days 12-30:** Coming soon!
+* **Day 12:** 🎨 **UI Revamp & Conversational Agent Focus**
+  * Removed Echo Bot and initial TTS sections from the UI
+  * Revamped the interface to focus only on the conversational agent
+  * Combined Start/Stop recording into a single smart button
+  * Added animation and made the record button more prominent
+  * Audio playback is now seamless and automatic
+  * Improved layout, spacing, and color scheme for a modern look
+  * Responsive design for all devices
+  * Demo screenshot/video posted on LinkedIn
+
+* **Days 13-30:** Coming soon!
 
 ## 📝 Project Structure
 
