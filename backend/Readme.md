@@ -21,7 +21,7 @@ This is the backend service for the WIMSY AI Voice Agent. It provides RESTful AP
   - [Audio Upload](#audio-upload)
   - [Audio Transcription](#audio-transcription)
   - [Live Transcription WebSocket](#live-transcription-websocket)
-  - [Echo Bot v2: Transcribe & Murf Voice Playback](#echo-bot-v2-transcribe--murf-voice-playback)
+  <!-- Echo Bot removed in Day 12 UI revamp -->
   - [LLM Query: Gemini AI Text Generation](#llm-query-gemini-ai-text-generation)
   - [Agent Chat: Session-based Conversational AI](#agent-chat-session-based-conversational-ai)
 - [Models](#-models)
@@ -201,38 +201,7 @@ const websocket = new WebSocket('ws://localhost:5000/transcribe');
 - Format turns for better readability
 - Thread-safe event handling
 
-### Echo Bot v2: Transcribe & Murf Voice Playback
-
-**Endpoint:** `POST /tts/echo`
-
-Accepts an audio file, transcribes it using AssemblyAI, then generates new audio using Murf AI and returns the Murf audio URL and transcript.
-
-**Request:**
-- Multipart/form-data with file field name `audio`
-
-**Response:**
-```json
-{
-  "audioUrl": "https://cdn.murf.ai/speech/abcdef123456.mp3",
-  "transcribedText": "Your transcribed text here."
-}
-```
-
-**Example:**
-```bash
-curl -X POST http://localhost:5000/tts/echo \
-  -F "audio=@recording.webm"
-```
-
-**Workflow:**
-1. Receives audio from client
-2. Transcribes audio using AssemblyAI
-3. Sends transcript to Murf AI for voice synthesis
-4. Returns Murf-generated audio URL and transcript to client
-
-**Frontend:**
-- Plays Murf-generated audio in the UI
-- Displays transcript for each recording session
+<!-- Echo Bot v2: Transcribe & Murf Voice Playback section removed in Day 12 UI revamp -->
 
 ### LLM Query: Gemini AI Text Generation
 
@@ -268,15 +237,17 @@ curl -X POST http://localhost:5000/llm/query \
 - Contextual understanding of queries
 - Detailed error reporting
 
-### Agent Chat: Session-based Conversational AI
+
+### Agent Chat: Session-based Conversational AI (UI Revamped Day 12)
+
 
 **Endpoint:** `POST /agent/chat/{session_id}`
 
-A complete conversational AI endpoint that maintains chat history per session. Accepts audio input, transcribes it, generates AI responses using Gemini, and returns Murf-generated audio.
+This endpoint now powers the fully revamped conversational agent UI (Day 12). The UI focuses solely on the chat experience, with a single smart record button and automatic audio playback. Echo Bot and initial TTS sections have been removed from the frontend.
 
 **Request:**
 - Path parameter: `session_id` (string) - Unique identifier for the conversation session
-- Multipart/form-data with file field name `audio`
+- JSON body: `{ "userRes": "User's transcribed text" }`
 
 **Response:**
 ```json
@@ -289,7 +260,8 @@ A complete conversational AI endpoint that maintains chat history per session. A
 **Example:**
 ```bash
 curl -X POST http://localhost:5000/agent/chat/user_12345 \
-  -F "audio=@recording.webm"
+  -H "Content-Type: application/json" \
+  -d '{"userRes": "Hello, WIMSY!"}'
 ```
 
 **Features:**
@@ -298,6 +270,9 @@ curl -X POST http://localhost:5000/agent/chat/user_12345 \
 - Robust error handling with fallback audio responses
 - Automatic conversation history management
 - Cat-themed AI assistant persona
+- UI: Single smart record button, animated, prominent
+- UI: Audio playback is seamless and automatic
+- UI: Modern, responsive layout
 
 **Error Handling:**
 - If transcription fails: Returns fallback audio "Sorry, I am unable to process your request at the moment"
