@@ -2,7 +2,7 @@
 
 <div align="center">
   <img src="https://img.shields.io/badge/Challenge-In%20Progress-blue?style=for-the-badge" alt="Challenge Status"/>
-  <img src="https://img.shields.io/badge/Days%20Completed-12%2F30-green?style=for-the-badge" alt="Progress"/>
+  <img src="https://img.shields.io/badge/Days%20Completed-13%2F30-green?style=for-the-badge" alt="Progress"/>
   <img src="https://img.shields.io/badge/Made%20with-Murf%20AI-orange?style=for-the-badge" alt="Made with Murf AI"/>
   <img src="https://img.shields.io/badge/Transcription-AssemblyAI-purple?style=for-the-badge" alt="AssemblyAI"/>
   <img src="https://img.shields.io/badge/LLM-Gemini--2.5--flash-blue?style=for-the-badge" alt="Gemini LLM"/>
@@ -193,7 +193,17 @@ To get WIMSY running locally, follow these steps:
   * Responsive design for all devices
   * Demo screenshot/video posted on LinkedIn
 
-* **Days 13-30:** Coming soon!
+
+* **Day 13:** 📚 **Comprehensive Documentation & Setup Guide**
+  * Created a detailed README.md covering project overview, architecture, and features
+  * Added step-by-step instructions for backend and frontend setup
+  * Documented all required environment variables and API keys
+  * Included project structure and technology stack
+  * Added screenshots for visual reference
+  * Made the project easy to run and contribute to
+  * Demo screenshot posted on LinkedIn
+
+* **Days 14-30:** Coming soon!
 
 ## 📝 Project Structure
 

@@ -383,7 +383,15 @@ The backend follows a modular architecture:
 - **Asyncio**: Asynchronous programming for handling concurrent requests
 - **Thread-safe Operations**: Proper handling of cross-thread communication
 
-## 💻 Development
+
+## � Documentation & Screenshots (Day 13)
+
+On Day 13, a comprehensive README.md was created for the project, including:
+- Project overview, architecture, and features
+- Step-by-step setup instructions for backend and frontend
+- Details on required environment variables and API keys
+- API endpoint documentation
+- Screenshots of the README for visual reference
 
 To access the interactive API documentation, visit:
 - Swagger UI: `http://localhost:5000/docs`
