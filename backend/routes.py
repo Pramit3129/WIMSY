@@ -1,4 +1,4 @@
-from fastapi import APIRouter, UploadFile, File
+from fastapi import APIRouter, UploadFile, File, WebSocket, WebSocketDisconnect
 from fastapi.responses import JSONResponse, HTMLResponse
 import os
 import requests
@@ -9,11 +9,60 @@ import httpx
 from google import genai
 from google.genai import types
 from pydantic import BaseModel
+import logging
+import uuid
+from datetime import datetime
+import traceback
 
 class ChatRequest(BaseModel):
     userRes: str
 
+# Set up logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
 router = APIRouter()
+
+@router.websocket("/ws")
+async def websocket_endpoint(websocket: WebSocket):
+    await websocket.accept()
+    logger.info("WebSocket connection established")
+    try:
+        while True:
+            data = await websocket.receive_text()
+            logger.info(f"Received message: {data}")
+            response_message = f"Echo: {data}"
+            await websocket.send_text(response_message)
+            logger.info(f"Sent response: {response_message}")
+    except WebSocketDisconnect:
+        logger.info("WebSocket client disconnected")
+    except Exception as e:
+        logger.error(f"WebSocket error: {str(e)}")
+        await websocket.close()
+
+@router.websocket("/ws/audio")
+async def websocket_audio_endpoint(websocket: WebSocket):
+    await websocket.accept()
+    logger.info("WebSocket audio connection established")
+    
+    # Create public directory if it doesn't exist
+    public_dir = os.path.join(os.getcwd(), "public")
+    os.makedirs(public_dir, exist_ok=True)
+    
+    # Create output file
+    output_file_path = os.path.join(public_dir, "output.wav")
+    
+    try:
+        with open(output_file_path, "wb") as f:
+            while True:
+                data = await websocket.receive_bytes()
+                f.write(data)
+                logger.info(f"Received audio chunk: {len(data)} bytes")
+    except WebSocketDisconnect:
+        logger.info("WebSocket audio client disconnected")
+    except Exception as e:
+        logger.error(f"WebSocket audio error: {str(e)}")
+        await websocket.close()
 
 @router.get("/health")
 async def health_check():
@@ -104,7 +153,7 @@ async def upload_audio(audio: UploadFile = File(...)):
 
 @router.post('/transcribe')
 async def transcribe_audio(audio: UploadFile = File(...)):
-    print("HIT SERVER")
+    # print("HIT SERVER")
     ASSEMBLY_AI_API_KEY = os.getenv('ASSEMBLY_AI_API_KEY')
     if not ASSEMBLY_AI_API_KEY:
         return JSONResponse(content={"error": "ASSEMBLY_AI_API_KEY not found"}, status_code=500)  

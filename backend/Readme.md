@@ -24,6 +24,7 @@ This is the backend service for the WIMSY AI Voice Agent. It provides RESTful AP
   <!-- Echo Bot removed in Day 12 UI revamp -->
   - [LLM Query: Gemini AI Text Generation](#llm-query-gemini-ai-text-generation)
   - [Agent Chat: Session-based Conversational AI](#agent-chat-session-based-conversational-ai)
+  - [WebSocket Echo: Real-time Communication (Day 15)](#websocket-echo-real-time-communication-day-15)
 - [Models](#-models)
 - [Error Handling](#-error-handling)
 
@@ -279,6 +280,47 @@ curl -X POST http://localhost:5000/agent/chat/user_12345 \
 - If LLM fails: Returns error audio with friendly message
 - If TTS fails: Returns appropriate error response
 - All errors include both JSON error messages and audio fallbacks
+
+### WebSocket Echo: Real-time Communication (Day 15)
+
+**Endpoint:** `WebSocket /ws`
+
+Real-time WebSocket endpoint for bidirectional communication. Currently implements echo functionality - any message sent to the server will be echoed back to the client.
+
+**Connection:**
+```javascript
+const socket = new WebSocket('ws://localhost:5000/ws');
+```
+
+**Usage:**
+```javascript
+// Send message
+socket.send("Hello WIMSY!");
+
+// Receive echoed message
+socket.onmessage = function(event) {
+    console.log('Received:', event.data); // "Echo: Hello WIMSY!"
+};
+```
+
+**Features:**
+- Real-time bidirectional communication
+- Automatic echo functionality
+- Connection state management
+- Error handling and logging
+- WebSocket disconnect handling
+
+**Testing:**
+- Use the included `websocket_test.html` file for browser testing
+- Test with Postman WebSocket client
+- Connect to `ws://localhost:5000/ws`
+
+**Example with Postman:**
+1. Create new WebSocket request
+2. Set URL to `ws://localhost:5000/ws`
+3. Connect to establish WebSocket connection
+4. Send any text message
+5. Receive echoed response: "Echo: [your message]"
 
 ## 📝 Models
 
