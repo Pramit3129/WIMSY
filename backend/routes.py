@@ -3,6 +3,7 @@ from fastapi.responses import JSONResponse, HTMLResponse
 import os
 import requests
 import json
+import asyncio
 from models import TextToSpeechRequest, LLMQuery
 import assemblyai as aai
 import httpx
@@ -13,6 +14,8 @@ import logging
 import uuid
 from datetime import datetime
 import traceback
+from transciber import AssemblyAIStreamingTranscriber
+
 
 class ChatRequest(BaseModel):
     userRes: str
@@ -45,24 +48,59 @@ async def websocket_audio_endpoint(websocket: WebSocket):
     await websocket.accept()
     logger.info("WebSocket audio connection established")
     
-    # Create public directory if it doesn't exist
     public_dir = os.path.join(os.getcwd(), "public")
     os.makedirs(public_dir, exist_ok=True)
     
-    # Create output file
     output_file_path = os.path.join(public_dir, "output.wav")
     
+    def transcript_callback(transcript, end_of_turn):
+        message = {
+            "type": "transcription",
+            "transcript": transcript,
+            "end_of_turn": end_of_turn,
+            "is_partial": not end_of_turn  # Flag to indicate if it's a partial transcript
+        }
+        
+        if not hasattr(websocket, '_pending_messages'):
+            websocket._pending_messages = []
+        websocket._pending_messages.append(message)
+        
+        transcript_type = "FINAL" if end_of_turn else "PARTIAL"
+        # logger.info(f"Queued {transcript_type} transcription: {transcript}")
+    
+    transciber = AssemblyAIStreamingTranscriber(sample_rate=16000, transcript_callback=transcript_callback)
+
     try:
         with open(output_file_path, "wb") as f:
             while True:
-                data = await websocket.receive_bytes()
-                f.write(data)
-                logger.info(f"Received audio chunk: {len(data)} bytes")
+                # Check for pending transcription messages
+                if hasattr(websocket, '_pending_messages') and websocket._pending_messages:
+                    for message in websocket._pending_messages:
+                        try:
+                            import json
+                            await websocket.send_text(json.dumps(message))
+                            # logger.info(f"Sent transcription to frontend: {message}")
+                        except Exception as e:
+                            logger.error(f"Failed to send transcription message: {str(e)}")
+                    websocket._pending_messages.clear()
+                
+                try:
+                    import asyncio
+                    data = await asyncio.wait_for(websocket.receive_bytes(), timeout=0.1)
+                    f.write(data)
+                    transciber.stream_audio(data)
+                except asyncio.TimeoutError:
+                    continue
+                    
     except WebSocketDisconnect:
         logger.info("WebSocket audio client disconnected")
     except Exception as e:
         logger.error(f"WebSocket audio error: {str(e)}")
-        await websocket.close()
+    finally:
+        try:
+            transciber.close()
+        except Exception as e:
+            logger.error(f"Error closing transcriber: {str(e)}")
 
 @router.get("/health")
 async def health_check():
