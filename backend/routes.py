@@ -16,7 +16,6 @@ from datetime import datetime
 import traceback
 from transciber import AssemblyAIStreamingTranscriber
 
-
 class ChatRequest(BaseModel):
     userRes: str
 
@@ -46,61 +45,22 @@ async def websocket_endpoint(websocket: WebSocket):
 @router.websocket("/ws/audio")
 async def websocket_audio_endpoint(websocket: WebSocket):
     await websocket.accept()
-    logger.info("WebSocket audio connection established")
-    
-    public_dir = os.path.join(os.getcwd(), "public")
-    os.makedirs(public_dir, exist_ok=True)
-    
-    output_file_path = os.path.join(public_dir, "output.wav")
-    
-    def transcript_callback(transcript, end_of_turn):
-        message = {
-            "type": "transcription",
-            "transcript": transcript,
-            "end_of_turn": end_of_turn,
-            "is_partial": not end_of_turn  # Flag to indicate if it's a partial transcript
-        }
-        
-        if not hasattr(websocket, '_pending_messages'):
-            websocket._pending_messages = []
-        websocket._pending_messages.append(message)
-        
-        transcript_type = "FINAL" if end_of_turn else "PARTIAL"
-        # logger.info(f"Queued {transcript_type} transcription: {transcript}")
-    
-    transciber = AssemblyAIStreamingTranscriber(sample_rate=16000, transcript_callback=transcript_callback)
+    print("🎤 Client connected")
+
+    loop = asyncio.get_running_loop()
+    transcriber = AssemblyAIStreamingTranscriber(
+        websocket, loop, sample_rate=16000)
 
     try:
-        with open(output_file_path, "wb") as f:
-            while True:
-                # Check for pending transcription messages
-                if hasattr(websocket, '_pending_messages') and websocket._pending_messages:
-                    for message in websocket._pending_messages:
-                        try:
-                            import json
-                            await websocket.send_text(json.dumps(message))
-                            # logger.info(f"Sent transcription to frontend: {message}")
-                        except Exception as e:
-                            logger.error(f"Failed to send transcription message: {str(e)}")
-                    websocket._pending_messages.clear()
-                
-                try:
-                    import asyncio
-                    data = await asyncio.wait_for(websocket.receive_bytes(), timeout=0.1)
-                    f.write(data)
-                    transciber.stream_audio(data)
-                except asyncio.TimeoutError:
-                    continue
-                    
-    except WebSocketDisconnect:
-        logger.info("WebSocket audio client disconnected")
+        while True:
+            data = await websocket.receive_bytes()
+            transcriber.stream_audio(data)
+
     except Exception as e:
-        logger.error(f"WebSocket audio error: {str(e)}")
+        print(f"⚠️ WebSocket connection closed: {e}")
+
     finally:
-        try:
-            transciber.close()
-        except Exception as e:
-            logger.error(f"Error closing transcriber: {str(e)}")
+        transcriber.close()
 
 @router.get("/health")
 async def health_check():
@@ -455,4 +415,71 @@ async def agent_chat(session_id: str, request: ChatRequest):
         return JSONResponse(content={"error": f"Unexpected error: {str(e)}"}, status_code=500) 
 
 
-
+@router.post('/llmStream')
+async def llmStream(request: dict):
+    from fastapi.responses import StreamingResponse
+    
+    try:
+        query = request.get('query', '')
+        session = request.get('session', '')
+        
+        if not query:
+            return JSONResponse(content={"error": "No query provided"}, status_code=400)
+            
+        print(f"LLM Stream Query: {query}")
+        print(f"Session: {session}")
+        
+        llm = genai.Client(api_key=os.getenv('GOOGLE_GENAI_API_KEY'))
+        chat = llm.chats.create(
+            model="gemini-2.0-flash",
+            config=types.GenerateContentConfig(
+                system_instruction="You are a helpful cat-themed AI Assistant named Wimsy. Keep responses concise and friendly."
+            )
+        )
+        
+        async def generate_stream():
+            try:
+                response = chat.send_message_stream(query)
+                
+                full_response = ""
+                for chunk in response:
+                    if chunk.text:
+                        full_response += chunk.text
+                        chunk_data = {
+                            "type": "chunk",
+                            "content": chunk.text,
+                            "session": session
+                        }
+                        yield f"data: {json.dumps(chunk_data)}\n\n"
+                
+                completion_data = {
+                    "type": "complete",
+                    "content": full_response,
+                    "session": session
+                }
+                yield f"data: {json.dumps(completion_data)}\n\n"
+                
+                print(f"Complete LLM Response: {full_response}")
+                
+            except Exception as e:
+                error_data = {
+                    "type": "error",
+                    "error": str(e),
+                    "session": session
+                }
+                yield f"data: {json.dumps(error_data)}\n\n"
+        
+        return StreamingResponse(
+            generate_stream(),
+            media_type="text/plain",
+            headers={
+                "Cache-Control": "no-cache",
+                "Connection": "keep-alive",
+                "Content-Type": "text/plain; charset=utf-8"
+            }
+        )
+        
+    except Exception as e:
+        print(f"LLM Stream Error: {str(e)}")
+        traceback.print_exc()
+        return JSONResponse(content={"error": f"LLM error: {str(e)}"}, status_code=500)
