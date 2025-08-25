@@ -1,19 +1,66 @@
-from fastapi import APIRouter, UploadFile, File
+from fastapi import APIRouter, UploadFile, File, WebSocket, WebSocketDisconnect
 from fastapi.responses import JSONResponse, HTMLResponse
 import os
 import requests
 import json
+import asyncio
 from models import TextToSpeechRequest, LLMQuery
 import assemblyai as aai
 import httpx
 from google import genai
 from google.genai import types
 from pydantic import BaseModel
+import logging
+import uuid
+from datetime import datetime
+import traceback
+from transciber import AssemblyAIStreamingTranscriber
 
 class ChatRequest(BaseModel):
     userRes: str
 
+# Set up logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
 router = APIRouter()
+
+@router.websocket("/ws")
+async def websocket_endpoint(websocket: WebSocket):
+    await websocket.accept()
+    logger.info("WebSocket connection established")
+    try:
+        while True:
+            data = await websocket.receive_text()
+            logger.info(f"Received message: {data}")
+            response_message = f"Echo: {data}"
+            await websocket.send_text(response_message)
+            logger.info(f"Sent response: {response_message}")
+    except WebSocketDisconnect:
+        logger.info("WebSocket client disconnected")
+    except Exception as e:
+        logger.error(f"WebSocket error: {str(e)}")
+        await websocket.close()
+
+@router.websocket("/ws/audio")
+async def websocket_audio_endpoint(websocket: WebSocket):
+    await websocket.accept()
+    print("🎤 Client connected")
+
+    loop = asyncio.get_running_loop()
+    transcriber = AssemblyAIStreamingTranscriber(
+        websocket, loop, sample_rate=16000)
+
+    try:
+        while True:
+            data = await websocket.receive_bytes()
+            transcriber.stream_audio(data)
+
+    except Exception as e:
+        print(f"⚠️ WebSocket connection closed: {e}")
+
+    finally:
+        transcriber.close()
 
 @router.get("/health")
 async def health_check():
@@ -104,7 +151,7 @@ async def upload_audio(audio: UploadFile = File(...)):
 
 @router.post('/transcribe')
 async def transcribe_audio(audio: UploadFile = File(...)):
-    print("HIT SERVER")
+    # print("HIT SERVER")
     ASSEMBLY_AI_API_KEY = os.getenv('ASSEMBLY_AI_API_KEY')
     if not ASSEMBLY_AI_API_KEY:
         return JSONResponse(content={"error": "ASSEMBLY_AI_API_KEY not found"}, status_code=500)  
@@ -368,4 +415,71 @@ async def agent_chat(session_id: str, request: ChatRequest):
         return JSONResponse(content={"error": f"Unexpected error: {str(e)}"}, status_code=500) 
 
 
-
+@router.post('/llmStream')
+async def llmStream(request: dict):
+    from fastapi.responses import StreamingResponse
+    
+    try:
+        query = request.get('query', '')
+        session = request.get('session', '')
+        
+        if not query:
+            return JSONResponse(content={"error": "No query provided"}, status_code=400)
+            
+        print(f"LLM Stream Query: {query}")
+        print(f"Session: {session}")
+        
+        llm = genai.Client(api_key=os.getenv('GOOGLE_GENAI_API_KEY'))
+        chat = llm.chats.create(
+            model="gemini-2.0-flash",
+            config=types.GenerateContentConfig(
+                system_instruction="You are a helpful cat-themed AI Assistant named Wimsy. Keep responses concise and friendly."
+            )
+        )
+        
+        async def generate_stream():
+            try:
+                response = chat.send_message_stream(query)
+                
+                full_response = ""
+                for chunk in response:
+                    if chunk.text:
+                        full_response += chunk.text
+                        chunk_data = {
+                            "type": "chunk",
+                            "content": chunk.text,
+                            "session": session
+                        }
+                        yield f"data: {json.dumps(chunk_data)}\n\n"
+                
+                completion_data = {
+                    "type": "complete",
+                    "content": full_response,
+                    "session": session
+                }
+                yield f"data: {json.dumps(completion_data)}\n\n"
+                
+                print(f"Complete LLM Response: {full_response}")
+                
+            except Exception as e:
+                error_data = {
+                    "type": "error",
+                    "error": str(e),
+                    "session": session
+                }
+                yield f"data: {json.dumps(error_data)}\n\n"
+        
+        return StreamingResponse(
+            generate_stream(),
+            media_type="text/plain",
+            headers={
+                "Cache-Control": "no-cache",
+                "Connection": "keep-alive",
+                "Content-Type": "text/plain; charset=utf-8"
+            }
+        )
+        
+    except Exception as e:
+        print(f"LLM Stream Error: {str(e)}")
+        traceback.print_exc()
+        return JSONResponse(content={"error": f"LLM error: {str(e)}"}, status_code=500)
