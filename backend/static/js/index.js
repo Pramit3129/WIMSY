@@ -1,4 +1,3 @@
-
 let audioCtx, source, processor, micStream;
 let isRecording = false;
 let websocket = null;
@@ -40,7 +39,7 @@ async function startRecording() {
         return;
     }
 
-    websocket = new WebSocket("ws://localhost:5000/ws/audio");
+    websocket = new WebSocket(`ws://${window.location.host}/ws/audio`);
 
     websocket.onopen = () => {
         micInstruction.textContent = 'Connected. Recording...';
@@ -311,21 +310,16 @@ echoBotStartButton.addEventListener('click', () => {
 });
 
 function handleAudioChunk(audioBase64, chunkNumber) {
-    // Print acknowledgement of audio data being received by the client
     console.log(`✅ Audio chunk #${chunkNumber} received by client. Length: ${audioBase64.length}`);
-    // Accumulate base64 chunks in an array
     audioChunks[chunkNumber - 1] = audioBase64;
     
-    // Only initialize audio context on first chunk, but don't play yet
     if (chunkNumber === 1) {
-        // Reset WAV header flag for new audio session
         wavHeaderSet = true;
         initializeAudioContext();
         console.log('🎵 First chunk received, waiting for all chunks before playback...');
     }
 }
 
-// Audio playback functions based on Web Audio API
 function initializeAudioContext() {
     if (!audioContext) {
         audioContext = new (window.AudioContext || window.webkitAudioContext)();
@@ -339,7 +333,7 @@ function initializeAudioContext() {
 function base64ToPCMFloat32(base64) {
     try {
         let binary = atob(base64);
-        const offset = wavHeaderSet ? 44 : 0; // Skip WAV header if present
+        const offset = wavHeaderSet ? 44 : 0;
         if (wavHeaderSet) {
             console.log('🎵 WAV header detected in first chunk');
         }
@@ -382,24 +376,20 @@ function playAudioChunk(base64Audio) {
 
         console.log(`🎵 Playing audio chunk with ${float32Array.length} samples`);
 
-        // Resume audio context if suspended
         if (audioContext.state === 'suspended') {
             audioContext.resume();
         }
 
-        // Create audio buffer
         const buffer = audioContext.createBuffer(1, float32Array.length, 44100);
         buffer.copyToChannel(float32Array, 0);
 
-        // Create buffer source
         const source = audioContext.createBufferSource();
         source.buffer = buffer;
         source.connect(audioContext.destination);
 
-        // Schedule playback
         const now = audioContext.currentTime;
         if (playheadTime < now) {
-            playheadTime = now + 0.05; // Add small delay to prevent glitches
+            playheadTime = now + 0.05;
         }
 
         source.start(playheadTime);
@@ -414,7 +404,6 @@ function playAudioChunk(base64Audio) {
 }
 
 function playAllAudioChunks() {
-    // Filter out any empty/undefined chunks and play them in sequence
     const validChunks = audioChunks.filter(chunk => chunk);
     if (validChunks.length === 0) {
         console.warn('⚠️ No valid audio chunks to play');
@@ -423,64 +412,27 @@ function playAllAudioChunks() {
     
     console.log(`🎵 Playing ${validChunks.length} audio chunks in sequence`);
     
-    // Reset the WAV header flag for the new playback session
     wavHeaderSet = true;
     
-    // Play each chunk with a small delay to ensure proper sequencing
     validChunks.forEach((chunk, index) => {
         if (chunk) {
-            // Small delay between chunks to ensure proper scheduling
             setTimeout(() => {
                 console.log(`🎵 Playing chunk ${index + 1}/${validChunks.length}`);
                 playAudioChunk(chunk);
-            }, index * 10); // 10ms delay between chunks
+            }, index * 10);
         }
     });
-}
-
-function createWAVHeader(dataLength) {
-    const sampleRate = 44100;
-    const numChannels = 1;
-    const bitsPerSample = 16;
-    const byteRate = sampleRate * numChannels * bitsPerSample / 8;
-    const blockAlign = numChannels * bitsPerSample / 8;
-    
-    const header = new ArrayBuffer(44);
-    const view = new DataView(header);
-    
-    // RIFF chunk descriptor
-    view.setUint32(0, 0x46464952, false); // "RIFF" in big-endian
-    view.setUint32(4, dataLength + 36, true); // File size - 8
-    view.setUint32(8, 0x45564157, false); // "WAVE" in big-endian
-    
-    // fmt sub-chunk
-    view.setUint32(12, 0x20746d66, false); // "fmt " in big-endian
-    view.setUint32(16, 16, true); // Sub-chunk size (16 for PCM)
-    view.setUint16(20, 1, true); // Audio format (1 for PCM)
-    view.setUint16(22, numChannels, true); // Number of channels
-    view.setUint32(24, sampleRate, true); // Sample rate
-    view.setUint32(28, byteRate, true); // Byte rate
-    view.setUint16(32, blockAlign, true); // Block align
-    view.setUint16(34, bitsPerSample, true); // Bits per sample
-    
-    // data sub-chunk
-    view.setUint32(36, 0x61746164, false); // "data" in big-endian
-    view.setUint32(40, dataLength, true); // Data length
-    
-    return new Uint8Array(header);
 }
 
 function finalizeAudioPlayback(totalChunks) {
     console.log(`🎵 Audio playback complete. Total chunks: ${totalChunks}`);
     console.log('🎵 Starting playback of all accumulated chunks...');
     
-    // Play all accumulated chunks in sequence
     playAllAudioChunks();
     
-    // Reset for next audio session
     setTimeout(() => {
         audioChunks = [];
         isPlaying = false;
         wavHeaderSet = true;
-    }, 2000); // Wait 2 seconds before cleanup
+    }, 2000);
 }

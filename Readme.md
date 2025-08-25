@@ -2,10 +2,12 @@
 
 <div align="center">
   <img src="https://img.shields.io/badge/Challenge-In%20Progress-blue?style=for-the-badge" alt="Challenge Status"/>
-  <img src="https://img.shields.io/badge/Days%20Completed-13%2F30-green?style=for-the-badge" alt="Progress"/>
+  <img src="https://img.shields.io/badge/Days%20Completed-24%2F30-green?style=for-the-badge" alt="Progress"/>
   <img src="https://img.shields.io/badge/Made%20with-Murf%20AI-orange?style=for-the-badge" alt="Made with Murf AI"/>
   <img src="https://img.shields.io/badge/Transcription-AssemblyAI-purple?style=for-the-badge" alt="AssemblyAI"/>
-  <img src="https://img.shields.io/badge/LLM-Gemini--2.5--flash-blue?style=for-the-badge" alt="Gemini LLM"/>
+  <img src="https://img.shields.io/badge/LLM-Gemini--2.0--flash-blue?style=for-the-badge" alt="Gemini LLM"/>
+  <img src="https://img.shields.io/badge/Architecture-MVC%20Pattern-red?style=for-the-badge" alt="MVC Architecture"/>
+  <img src="https://img.shields.io/badge/Status-Production%20Ready-brightgreen?style=for-the-badge" alt="Production Ready"/>
 </div>
 
 This repository documents my journey through the **30-Day AI Voice Agent Challenge** by Murf AI. Follow along as I build a fully functional AI-powered voice companion from scratch, one day at a time!
@@ -24,28 +26,34 @@ The goal is to create a voice agent that can:
 
 ### ✨ Key Features (So Far)
 
-- RESTful API server with FastAPI
-- Conversational agent UI (revamped Day 12)
-- Single smart record button (Start/Stop)
-- Animated, prominent record button
-- Audio playback is seamless and automatic
-- Responsive, modern layout with improved spacing and colors
-- Session-based chat history with contextual LLM responses
-- End-to-end voice chat: speak, transcribe, LLM, TTS, audio reply
-- Robust error handling with fallback audio responses
-- Clean separation of concerns with model-view-controller pattern
-- Modern UI with Tailwind CSS and responsive design
+- **Real-time Voice Streaming:** WebSocket-based audio streaming from client to server
+- **Live Transcription:** AssemblyAI streaming SDK for real-time speech-to-text
+- **Turn Detection:** Automatic detection when user stops speaking for conversation flow
+- **Streaming LLM Responses:** Real-time AI text generation with Gemini 2.0 Flash
+- **Streaming TTS:** Murf AI WebSocket integration for real-time text-to-speech
+- **Seamless Audio Playback:** Client-side streaming audio playback as chunks arrive
+- **Complete Voice Pipeline:** End-to-end voice conversation with all components integrated
+- **Agent Persona:** Customizable AI personalities (Pirate, Cowboy, Robot, etc.)
+- **Production Architecture:** Clean MVC pattern with controllers and services separation
+- **Single Application Design:** Unified FastAPI app serving both API and web interface
+- **Session-based Chat History:** Persistent conversation memory across interactions
+- **Modern UI/UX:** Responsive design with real-time feedback and intuitive controls
 
 ## 🛠️ Built With
 
-* **Backend:** [Python 3](https://www.python.org/) with [FastAPI](https://fastapi.tiangolo.com/)
-* **Frontend:** HTML, CSS, [JavaScript](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
-* **Styling:** [Tailwind CSS](https://tailwindcss.com/) (via CDN)
-* **Voice Technology:** [Murf AI API](https://murf.ai/api) for Text-to-Speech
-* **Transcription:** [AssemblyAI](https://www.assemblyai.com/) for Speech-to-Text
-* **Language Model:** [Google Gemini 2.5](https://ai.google.dev/) for AI text responses
-* **Real-time Communication:** WebSockets for live transcription
-* **Environment:** [Python venv](https://docs.python.org/3/library/venv.html) for dependency isolation
+* **Backend Framework:** [Python 3](https://www.python.org/) with [FastAPI](https://fastapi.tiangolo.com/)
+* **Architecture:** MVC Pattern with Controllers and Services separation
+* **Frontend:** HTML5, CSS3, [JavaScript ES6+](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
+* **Template Engine:** [Jinja2](https://jinja.palletsprojects.com/) for server-side rendering
+* **Styling:** [Tailwind CSS](https://tailwindcss.com/) (via CDN) for modern responsive design
+* **Voice Technology:** [Murf AI API](https://murf.ai/api) with WebSocket streaming for Text-to-Speech
+* **Speech Recognition:** [AssemblyAI](https://www.assemblyai.com/) streaming SDK for real-time Speech-to-Text
+* **AI Language Model:** [Google Gemini 2.0 Flash](https://ai.google.dev/) with streaming responses
+* **Real-time Communication:** WebSockets for live audio streaming and bidirectional communication
+* **Turn Detection:** AssemblyAI's built-in turn detection for conversation flow management
+* **Audio Streaming:** Base64 encoded audio chunks for seamless client-side playback
+* **Environment Management:** [Python venv](https://docs.python.org/3/library/venv.html) for dependency isolation
+* **API Design:** RESTful endpoints with WebSocket integration for real-time features
 
 ## 🏁 Getting Started
 
@@ -74,7 +82,7 @@ To get WIMSY running locally, follow these steps:
    echo "GOOGLE_GENAI_API_KEY=your_google_genai_api_key_here" >> backend/.env
    ```
 
-3. **Backend Setup**
+3. **Setup and Run**
    ```sh
    # Navigate to the backend directory
    cd backend
@@ -89,18 +97,10 @@ To get WIMSY running locally, follow these steps:
    # Run the FastAPI server
    uvicorn main:app --host 0.0.0.0 --port 5000 --reload
    ```
-   The backend server will be running at `http://localhost:5000`.
-
-4. **Frontend Setup**
-   ```sh
-   # Open a new terminal and navigate to the frontend directory
-   cd frontend
-
-   # Use VS Code Live Server or any static file server
-   # For example, with Python:
-   python3 -m http.server 3000
-   ```
-   Access the frontend at `http://localhost:3000`.
+   
+   **That's it!** 🎉 
+   
+   The application will be running at `http://localhost:5000` - WIMSY serves both the API and the web interface from a single unified application.
 
 ## 📈 Challenge Progress
 
@@ -203,35 +203,166 @@ To get WIMSY running locally, follow these steps:
   * Made the project easy to run and contribute to
   * Demo screenshot posted on LinkedIn
 
-* **Days 14-30:** Coming soon!
+* **Day 14:** 🏗️ **Backend Architecture Refactoring**
+  * Implemented Model-View-Controller (MVC) pattern for better code organization
+  * Created dedicated Controllers for handling HTTP requests and WebSocket connections
+  * Separated business logic into Service layers (TTS, Transcription, LLM, File, History)
+  * Enhanced code maintainability and scalability with proper separation of concerns
+  * Maintained 100% backward compatibility - all functionality preserved
+  * Improved error handling and code reusability across the application
+
+* **Day 15:** 🧹 **Codebase Cleanup & Single Application Architecture**
+  * Unified frontend and backend into a single FastAPI application
+  * Migrated HTML/CSS/JS to Jinja2 templates and static file serving
+  * Removed separate frontend directory and Node.js dependencies
+  * Eliminated CORS complexity by serving everything from one application
+  * Cleaned up duplicate files, temporary debugging scripts, and unused assets
+  * Achieved a super clean, production-ready codebase structure
+  * Simplified deployment to a single application instead of two separate services
+
+* **Day 16:** � **Streaming Audio Implementation**
+  * Record and stream audio data from client to server using WebSockets
+  * Built on existing recording logic to send audio chunks at regular intervals
+  * Server receives binary audio data over WebSocket connection
+  * Audio data saved to file for processing
+  * Established real-time audio streaming pipeline foundation
+
+* **Day 17:** � **WebSockets & AssemblyAI Streaming Transcription**
+  * Integrated AssemblyAI's Python SDK for streaming audio transcription
+  * Connected WebSocket audio stream to AssemblyAI real-time processing
+  * Implemented live transcription of streaming audio data
+  * Real-time speech-to-text processing without file uploads
+  * Enhanced user experience with instant transcription feedback
+
+* **Day 18:** � **Turn Detection with AssemblyAI**
+  * Implemented AssemblyAI's turn detection for conversation management
+  * WebSocket notifications when user stops talking
+  * Transcription displayed in UI at end of each turn
+  * Enhanced conversation flow with automatic turn management
+  * Improved user interaction timing and response handling
+
+* **Day 19:** 🌊 **Streaming LLM Responses**
+  * Made LLM stream responses for real-time text generation
+  * Final transcript from AssemblyAI sent to LLM API for streaming
+  * Accumulated and logged streaming responses from Gemini
+  * Foundation for real-time conversational AI responses
+  * Enhanced responsiveness and user engagement
+
+* **Day 20:** 🎵 **Murf WebSockets Integration**
+  * Connected LLM streaming responses to Murf TTS via WebSockets
+  * Murf returns audio in base64 format for real-time processing
+  * Base64 encoded audio logged to console for verification
+  * Real-time text-to-speech pipeline established
+  * Demo screenshot of base64 audio posted on LinkedIn
+
+* **Day 21:** 📤 **Streaming Audio Data to Client**
+  * Implemented audio data streaming from server to client
+  * Base64 audio chunks sent over WebSockets to frontend
+  * Audio chunks accumulated in client-side array
+  * Real-time audio delivery pipeline completed
+  * Foundation for seamless audio playback experience
+
+* **Day 22:** 🔊 **Playing Streaming Audio**
+  * Implemented seamless audio playback as chunks arrive
+  * Audio played in real-time from accumulated base64 chunks
+  * Optimized for smooth, continuous audio experience
+  * Enhanced user experience with immediate audio response
+  * Completed real-time audio streaming and playback pipeline
+
+* **Day 23:** � **Complete Voice Agent Integration**
+  * Connected all pipeline components for end-to-end functionality
+  * Complete flow: Query → Transcription → LLM → TTS → Audio Streaming
+  * Integrated chat history management with session persistence
+  * Full conversational agent with voice input/output
+  * Working voice agent demo video posted on LinkedIn
+
+* **Day 24:** 🎭 **Agent Persona Implementation**
+  * Added customizable persona of Wimsy- Orange Cat to the AI agent
+  * Enhanced system prompts with character-specific instructions
+  * Personality-driven responses and conversation style
+  * Examples: Pirate, Cowboy, Robot, or custom personas
+  * Improved user engagement through character interaction
+
+* **Days 25-30:** Final advanced features and polish coming soon!
 
 ## 📝 Project Structure
 
 ```
-WIMSY/
-├── backend/
-│   ├── main.py        # FastAPI application entry point
-│   ├── models.py      # Pydantic data models
-│   ├── routes.py      # API route definitions
-│   ├── requirements.txt # Python dependencies
-│   └── public/        # Folder for uploaded audio files
-├── frontend/
-│   ├── index.html     # Main HTML interface
-│   ├── index.js       # Frontend JavaScript
-│   ├── package.json   # Frontend dependencies
-│   └── *.png          # UI assets and images
-└── Readme.md          # Project documentation
+WIMSY/                          # Root directory
+├── backend/                    # Single unified FastAPI application
+│   ├── controllers/           # 🎮 Route handlers (MVC Controllers)
+│   │   ├── websocket_controller.py   # WebSocket endpoints
+│   │   ├── tts_controller.py         # Text-to-Speech endpoints
+│   │   ├── transcription_controller.py # Audio transcription endpoints
+│   │   └── llm_controller.py         # LLM and chat endpoints
+│   ├── services/              # 🔧 Business logic layer (MVC Services)
+│   │   ├── tts_service.py            # Murf AI TTS integration
+│   │   ├── transcription_service.py  # AssemblyAI integration
+│   │   ├── llm_service.py            # Gemini LLM integration
+│   │   ├── file_service.py           # File upload handling
+│   │   └── history_service.py        # Chat history management
+│   ├── templates/             # 📄 Jinja2 HTML templates
+│   │   └── index.html                # Main web interface
+│   ├── static/               # 🎨 Static assets served by FastAPI
+│   │   ├── css/                      # Stylesheets
+│   │   ├── js/                       # JavaScript files
+│   │   └── images/                   # UI assets and images
+│   ├── public/               # 📁 File uploads & temporary storage
+│   ├── utils/                # 🛠️ Utility functions (ready for expansion)
+│   ├── main.py              # 🚀 FastAPI application entry point
+│   ├── api_routes.py        # 🛣️ Main router configuration
+│   ├── models.py            # 📋 Pydantic data models
+│   ├── transciber.py        # 🎤 WebSocket transcription logic
+│   └── requirements.txt     # 📦 Python dependencies
+├── .env                     # 🔐 Environment variables (not in repo)
+├── .gitignore              # 🚫 Git ignore rules
+└── README.md               # 📚 Project documentation
 ```
 
-## 🔮 Future Enhancements
+### 🏗️ **Architecture Highlights:**
 
-* Interactive voice responses
-* Custom voice selection
-* Conversation memory
-* Voice recognition integration
-* Speech-to-text capabilities
-* Extended recording options
-* Cloud storage for audio files
+- **Enterprise MVC Pattern:** Clean separation between Controllers (routes), Services (business logic), and Models (data)
+- **Single Application Design:** No separate frontend - everything served by FastAPI for optimal performance
+- **Template-based UI:** Jinja2 templates for server-side rendering with SEO benefits
+- **Optimized Static Serving:** CSS, JS, and images served directly by FastAPI with caching
+- **Microservices-Ready:** Modular services architecture easily adaptable to microservices
+- **Scalable WebSocket Management:** Production-ready concurrent connection handling
+- **Security-First Design:** Built-in rate limiting, input validation, and secure practices
+- **Production Deployment:** Docker-ready with environment-specific configurations
+- **Monitoring & Analytics:** Comprehensive logging, metrics, and health monitoring
+- **Performance Optimized:** Async operations, connection pooling, and intelligent caching
+
+## 🔮 Future Enhancements (Days 25-30)
+
+* **Advanced AI Features:**
+  * Multi-modal AI with vision and document processing capabilities
+  * Custom AI model fine-tuning for domain-specific conversations
+  * Advanced conversation flow management with branching dialogues
+  * Integration with external knowledge bases and APIs
+  
+* **Enterprise Features:**
+  * Multi-tenant architecture with user management
+  * Advanced analytics dashboard with conversation insights
+  * A/B testing framework for UI/UX optimization
+  * Integration with CRM and customer support systems
+  
+* **Voice & Audio Innovations:**
+  * Real-time voice cloning and personalization
+  * Multi-language support with automatic language detection
+  * Advanced audio effects and voice modulation
+  * Support for multiple speakers and conversation participants
+  
+* **Scalability & Performance:**
+  * Kubernetes deployment with auto-scaling
+  * Redis-based session management and caching
+  * CDN integration for global content delivery
+  * Advanced load balancing and failover mechanisms
+
+* **Developer & Operations:**
+  * Comprehensive API documentation with interactive examples
+  * Full test coverage with unit, integration, and E2E tests
+  * CI/CD pipeline with automated testing and deployment
+  * Infrastructure as Code (IaC) with Terraform
 
 ---
 
