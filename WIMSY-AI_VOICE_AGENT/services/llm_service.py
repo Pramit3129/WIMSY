@@ -3,6 +3,17 @@ from google import genai
 from google.genai import types
 from typing import List, Dict, Any
 
+def get_current_temperature(location: str) -> dict:
+    """Gets the current temperature for a given location.
+
+    Args:
+        location: The city and state, e.g. San Francisco, CA
+
+    Returns:
+        A dictionary containing the temperature and unit.
+    """
+    # ... (implementation) ...
+    return {"temperature": 25, "unit": "Celsius"}
 
 class LLMService:
     def __init__(self):
@@ -31,6 +42,7 @@ class LLMService:
             config=types.GenerateContentConfig(
                 system_instruction=system_instruction
             ),
+            tools=[get_current_temperature],
             history=history_for_gemini
         )
 

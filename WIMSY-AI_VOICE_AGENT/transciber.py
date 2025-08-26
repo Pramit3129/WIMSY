@@ -2,9 +2,11 @@ import asyncio
 import json
 import os
 import time
+import requests
 from dotenv import load_dotenv
 import assemblyai as aai
-import google.generativeai as genai
+from google import genai
+from google.genai import types
 from assemblyai.streaming.v3 import (
     StreamingClient, StreamingClientOptions,
     StreamingParameters, StreamingSessionParameters,
@@ -17,16 +19,105 @@ load_dotenv()
 
 assemblyAiAPIKEY = os.getenv("ASSEMBLY_AI_API_KEY")
 GeminiAPIKEY = os.getenv("GOOGLE_GENAI_API_KEY")
+OpenWeatherAPIKEY = os.getenv("OPENWEATHER_API_KEY")
 
 aai.settings.api_key = assemblyAiAPIKEY
-genai.configure(api_key=GeminiAPIKEY)
 
-system_instruction = "You are Wimsy, a friendly and helpful Orange cat voice assistant. Keep your responses concise and conversational with fluffy and cute orange cat styles. Please note that you must not add expression any expression of action you will only just speak in a cute and will return only the conversation talk also no formatted texts."
-gemini_model = genai.GenerativeModel(
-    model_name="gemini-1.5-flash",
-    system_instruction=system_instruction
-)
+system_instruction = "You are Wimsy, a friendly and helpful Orange cat voice assistant. Keep your responses concise and conversational with fluffy and cute orange cat styles. Please note that you must not add expression any expression of action you will only just speak in a cute and will return only the conversation talk also no formatted texts. Also You have a tool to get the current temperature which is get_current_temperature(CityName: str) -> dict:"
 
+# Initialize Gemini client
+gemini_client = genai.Client(api_key=GeminiAPIKEY)
+
+
+# grounding_tool = types.Tool(
+#     google_search=types.GoogleSearch()
+# )
+
+
+def get_current_temperature(CityName: str) -> dict:
+    """Gets the current real-time temperature for a specific city
+    Use this tool whenever a user asks about the weather or temperature in a particular place.
+
+    Args:
+        CityName (str): The city for the weather lookup.
+                         For example: "Kolkata" or "Mumbai".
+
+    Returns:
+        A dictionary containing the temperature and unit, e.g., {"temperature": 32, "unit": "Celsius"}.
+    """
+    try:
+        if not OpenWeatherAPIKEY:
+            print("OpenWeather API key not found. Using mock data.")
+            return {"temperature": 25, "unit": "Celsius", "description": "Clear sky", "humidity": 60}
+
+        print(f"--- Tool Executed: get_current_temperature(CityName='{CityName}') ---")
+
+        # OpenWeather API endpoint
+        base_url = "http://api.openweathermap.org/data/2.5/weather"
+        
+        # Parameters for the API request
+        params = {
+            'q': CityName,
+            'appid': OpenWeatherAPIKEY,
+            'units': 'metric'  # Get temperature in Celsius
+        }
+        
+        # Make the API request
+        response = requests.get(base_url, params=params, timeout=10)
+        
+        if response.status_code == 200:
+            data = response.json()
+            
+            temperature = round(data['main']['temp'])
+            description = data['weather'][0]['description'].title()
+            humidity = data['main']['humidity']
+            feels_like = round(data['main']['feels_like'])
+            pressure = data['main']['pressure']
+            wind_speed = data['wind'].get('speed', 0)
+            
+            result = {
+                "temperature": temperature,
+                "unit": "Celsius",
+                "description": description,
+                "humidity": humidity,
+                "feels_like": feels_like,
+                "pressure": pressure,
+                "wind_speed": wind_speed,
+                "location": data['name'] + ", " + data['sys']['country']
+            }
+            
+            print(f"Weather data retrieved for {result['location']}: {temperature}°C, {description}")
+            return result
+            
+        elif response.status_code == 404:
+            print(f"Location '{CityName}' not found. Using default data.")
+            return {
+                "temperature": 25, 
+                "unit": "Celsius", 
+                "description": "Location not found", 
+                "error": f"Could not find weather data for '{CityName}'"
+            }
+        elif response.status_code == 401:
+            print(f"OpenWeather API authentication failed. Please check your API key.")
+            return {
+                "temperature": 25, 
+                "unit": "Celsius", 
+                "description": "API key error", 
+                "error": "Invalid or missing OpenWeather API key"
+            }
+        else:
+            print(f"OpenWeather API error: {response.status_code}. Using mock data.")
+            return {"temperature": 25, "unit": "Celsius", "description": "API Error", "humidity": 60}
+            
+    except requests.exceptions.Timeout:
+        print("OpenWeather API request timed out. Using mock data.")
+        return {"temperature": 25, "unit": "Celsius", "description": "Request timeout", "humidity": 60}
+    except requests.exceptions.RequestException as e:
+        print(f"OpenWeather API request failed: {e}. Using mock data.")
+        return {"temperature": 25, "unit": "Celsius", "description": "Request failed", "humidity": 60}
+    except Exception as e:
+        print(f"Unexpected error in get_current_temperature: {e}. Using mock data.")
+        return {"temperature": 25, "unit": "Celsius", "description": "Unknown error", "humidity": 60}
 
 class AssemblyAIStreamingTranscriber:
     def __init__(self, websocket: WebSocket, loop, sample_rate=16000):
@@ -35,7 +126,18 @@ class AssemblyAIStreamingTranscriber:
         self.murf_ws = None
         self.audio_listener_task = None
         self.murf_context_id = f"wimsy-voice-agent-{int(time.time())}"
-        self.chat = gemini_model.start_chat(history=[])
+        
+        # Create a new chat session for each transcriber instance
+        self.chat = gemini_client.chats.create(
+            model="gemini-2.0-flash",
+            config=types.GenerateContentConfig(
+                system_instruction=system_instruction,
+                tools=[
+                    get_current_temperature,
+                    # grounding_tool
+                ]
+            )
+        )
 
         self.client = StreamingClient(
             StreamingClientOptions(
@@ -65,14 +167,14 @@ class AssemblyAIStreamingTranscriber:
                 }),
                 self.loop
             )
-        except Exception:
-            pass
+        except Exception as e:
+            print(f"Error sending transcription: {e}")
 
         if event.end_of_turn and event.transcript.strip():
             try:
                 self.start_ai_response(event.transcript)
-            except Exception:
-                pass
+            except Exception as e:
+                print(f"Error starting AI response: {e}")
 
             if not event.turn_is_formatted:
                 client.set_params(
@@ -81,77 +183,94 @@ class AssemblyAIStreamingTranscriber:
 
     def start_ai_response(self, user_text: str):
         try:
+            # Send "Thinking..." status to the client
             asyncio.run_coroutine_threadsafe(
-                self.websocket.send_json({
-                    "type": "ai_thinking",
-                    "message": "Thinking..."
-                }),
+                self.websocket.send_json({"type": "ai_thinking", "message": "Thinking..."}),
                 self.loop
             )
 
-            self.murf_context_id = f"wimsy-voice-agent-{int(time.time() * 1000)}"
+            # STEP 1: Send the user message and get the model's full response
+            initial_response = self.chat.send_message(user_text)
+            
+            # Check if the model's response contains a function call request
+            function_call = initial_response.candidates[0].content.parts[0].function_call
+            
+            final_response_stream = None
 
-            try:
-                audio_task = asyncio.run_coroutine_threadsafe(
-                    self.start_murf_audio_stream(),
-                    self.loop
-                )
-                connection_successful = audio_task.result(timeout=10.0)
-                
-                if connection_successful:
-                    audio_listener_task = asyncio.run_coroutine_threadsafe(
-                        self.listen_for_murf_audio_realtime(),
-                        self.loop
+            if function_call:
+                # STEP 2: The model wants to use a tool
+                tool_name = function_call.name
+                tool_args = {key: value for key, value in function_call.args.items()}
+
+                if tool_name == "get_current_temperature":
+                    # STEP 3: Execute our local Python function
+                    tool_result = get_current_temperature(**tool_args)
+                    
+                    # STEP 4: Send the function's result back to the model.
+                    # This call will return the final text response as a stream.
+                    final_response_stream = self.chat.send_message_stream(
+                        content=types.Part.from_tool_response(
+                            name=tool_name,
+                            response={"result": tool_result}
+                        )
                     )
-                    self.audio_listener_task = audio_listener_task
-                    time.sleep(0.1)
+                else:
+                    # Handle cases where the model might request a tool that doesn't exist
+                    final_response_stream = self.chat.send_message_stream(
+                        content="Sorry, I can't use that tool, meow."
+                    )
+            else:
+                # --- THIS IS THE FIX ---
+                # No tool call was made. The 'initial_response' we already have
+                # contains the full text. We wrap it in a list to make it
+                # iterable, so the 'for' loop below works for both cases.
+                final_response_stream = [initial_response]
+
+            # --- This section now processes the FINAL response stream ---
+            
+            self.murf_context_id = f"wimsy-voice-agent-{int(time.time() * 1000)}"
+            
+            # Connect to Murf.ai to get ready for Text-to-Speech
+            try:
+                audio_task = asyncio.run_coroutine_threadsafe(self.start_murf_audio_stream(), self.loop)
+                if audio_task.result(timeout=10.0):
+                    self.audio_listener_task = asyncio.run_coroutine_threadsafe(self.listen_for_murf_audio_realtime(), self.loop)
                 else:
                     self.audio_listener_task = None
-            except Exception:
+            except Exception as e:
+                print(f"Failed to start Murf audio stream: {e}")
                 self.audio_listener_task = None
 
-            response = self.chat.send_message(user_text, stream=True)
-
+            # Stream the final text response to the client and Murf.ai
             full_response = ""
-            for chunk in response:
+            for chunk in final_response_stream:
                 if chunk.text:
                     full_response += chunk.text
-
+                    # Send text chunk to the frontend
                     asyncio.run_coroutine_threadsafe(
-                        self.websocket.send_json({
-                            "type": "ai_response_chunk",
-                            "text": chunk.text
-                        }),
+                        self.websocket.send_json({"type": "ai_response_chunk", "text": chunk.text}),
                         self.loop
                     )
-                    
+                    # Send text chunk to Murf for audio generation
                     asyncio.run_coroutine_threadsafe(
                         self.send_text_chunk_to_murf(chunk.text),
                         self.loop
                     )
             
+            # Finalize the streams
+            asyncio.run_coroutine_threadsafe(self.end_murf_audio_stream(), self.loop)
             asyncio.run_coroutine_threadsafe(
-                self.end_murf_audio_stream(),
+                self.websocket.send_json({"type": "ai_response_complete", "full_text": full_response}),
+                self.loop
+            )
+
+        except Exception as e:
+            print(f"An error occurred in start_ai_response: {e}")
+            asyncio.run_coroutine_threadsafe(
+                self.websocket.send_json({"type": "ai_error", "message": "Sorry, I'm having trouble responding right now."}),
                 self.loop
             )
             
-            asyncio.run_coroutine_threadsafe(
-                self.websocket.send_json({
-                    "type": "ai_response_complete",
-                    "full_text": full_response
-                }),
-                self.loop
-            )
-
-        except Exception:
-            asyncio.run_coroutine_threadsafe(
-                self.websocket.send_json({
-                    "type": "ai_error",
-                    "message": "Sorry, I'm having trouble responding right now."
-                }),
-                self.loop
-            )
-
     def on_termination(self, client, event: TerminationEvent):
         pass
 
@@ -168,7 +287,6 @@ class AssemblyAIStreamingTranscriber:
                 self.cleanup_murf_resources(),
                 self.loop
             )
-
 
     async def start_murf_audio_stream(self):
         import websockets
@@ -250,9 +368,6 @@ class AssemblyAIStreamingTranscriber:
                 pass
 
     async def listen_for_murf_audio_realtime(self):
-        """Listen for audio responses in real-time as they arrive from Murf"""
-        import base64
-        
         if not self.murf_ws:
             return
         
@@ -288,18 +403,6 @@ class AssemblyAIStreamingTranscriber:
                             pass
                     
                     if "error" in data:
-                        error_msg = data["error"]
-                        if "context limit" in error_msg.lower():
-                            try:
-                                asyncio.run_coroutine_threadsafe(
-                                    self.websocket.send_json({
-                                        "type": "audio_error",
-                                        "message": "Audio generation temporarily unavailable. Please try again."
-                                    }),
-                                    self.loop
-                                )
-                            except:
-                                pass
                         break
                     
                     if data.get("final"):
