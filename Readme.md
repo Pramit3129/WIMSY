@@ -283,7 +283,14 @@ To get WIMSY running locally, follow these steps:
   * Examples: Pirate, Cowboy, Robot, or custom personas
   * Improved user engagement through character interaction
 
-* **Days 25-30:** Final advanced features and polish coming soon!
+* **Day 25:** 🌦️ **Agent Special Skill – Weather Tool Integration**
+  * Added a real-time weather skill to Wimsy using the OpenWeather API
+  * Users can ask Wimsy about the current weather in any city
+  * The agent fetches live temperature, humidity, wind speed, and more
+  * Weather results are delivered in Wimsy’s signature cat-like conversational style
+  * Demo video posted on LinkedIn
+
+* **Days 26-30:** Final advanced features and polish coming soon!
 
 ## 📝 Project Structure
 
