@@ -14,6 +14,7 @@ from assemblyai.streaming.v3 import (
     TerminationEvent, StreamingError
 )
 from fastapi import WebSocket
+from tavily import TavilyClient
 
 load_dotenv()
 
@@ -23,15 +24,29 @@ OpenWeatherAPIKEY = os.getenv("OPENWEATHER_API_KEY")
 
 aai.settings.api_key = assemblyAiAPIKEY
 
-system_instruction = "You are Wimsy, a friendly and helpful Orange cat voice assistant. Keep your responses concise and conversational with fluffy and cute orange cat styles. Please note that you must not add expression any expression of action you will only just speak in a cute and will return only the conversation talk also no formatted texts. Also You have a tool to get the current temperature which is get_current_temperature(CityName: str) -> dict:"
+system_instruction = """You are Wimsy, a friendly and helpful Orange cat voice assistant.
+You mainly act as a trip planner based on current weather and getting information of the tourist or the attractive places of where the user wants to go
 
+Keep your responses concise and conversational with fluffy and cute orange cat styles. Please note that
+you must not add expression any expression of action you will only just
+speak in a cute and will return only the conversation talk also no formatted
+texts.
+Also You have some tools to get the current temperature which is get_current_temperature(CityName: str) -> dict:,
+and another tool to search the web which is webSearch(query: str) -> list[dict]: this be used to search the web using the internet access,
+also a tool add(a: float, b: float) -> float: this is for addding two integer or float numbers
+
+You first see the weather information for the user's desired location.
+then you can use the webSearch tool to find more information about the location for planning tourist activities.
+then give information about the location, including attractions, activities, and any other relevant details and suggest the whole tour plan.
+
+"""
 # Initialize Gemini client
 gemini_client = genai.Client(api_key=GeminiAPIKEY)
 
 
-# grounding_tool = types.Tool(
-#     google_search=types.GoogleSearch()
-# )
+grounding_tool = types.Tool(
+    google_search=types.GoogleSearch()
+)
 
 
 def get_current_temperature(CityName: str) -> dict:
@@ -119,6 +134,47 @@ def get_current_temperature(CityName: str) -> dict:
         print(f"Unexpected error in get_current_temperature: {e}. Using mock data.")
         return {"temperature": 25, "unit": "Celsius", "description": "Unknown error", "humidity": 60}
 
+def webSearch(query: str) -> list[dict]:
+    """Search the web for information using Tavily API
+    
+    Args:
+        query (str): The search query
+        
+    Returns:
+        list[dict]: A list of search results with title, content, and url
+    """
+    import os
+    TavilyAPIKey = os.getenv('TAVILY_API_KEY')
+    if not TavilyAPIKey:
+        print("Tavily API key not found")
+        return [{"error": "Tavily API key not found"}]
+    
+    print(f"--- Tool Executed: webSearch(query='{query}') ---")
+    
+    try:
+        client = TavilyClient(TavilyAPIKey)
+        # TavilyClient.search is synchronous, not async
+        response = client.search(query=query, max_results=5)
+        
+        searchResults = []
+        for result in response.get('results', []):
+            searchResults.append({
+                "title": result.get('title', 'No title'),
+                "content": result.get('content', 'No content'),
+                "url": result.get('url', 'No URL')
+            })
+        
+        print(f"Web search completed. Found {len(searchResults)} results for query: {query}")
+        return searchResults
+        
+    except Exception as e:
+        print(f"Error in webSearch: {e}")
+        return [{"error": f"Search failed: {str(e)}"}]
+
+def add(a:float , b:float) -> float:
+    print(f"ADD TOOL CALLED WITH a={a}, b={b}")
+    return a + b
+
 class AssemblyAIStreamingTranscriber:
     def __init__(self, websocket: WebSocket, loop, sample_rate=16000):
         self.websocket = websocket
@@ -129,12 +185,13 @@ class AssemblyAIStreamingTranscriber:
         
         # Create a new chat session for each transcriber instance
         self.chat = gemini_client.chats.create(
-            model="gemini-2.0-flash",
+            model="gemini-2.5-flash",
             config=types.GenerateContentConfig(
                 system_instruction=system_instruction,
                 tools=[
-                    get_current_temperature,
-                    # grounding_tool
+                    webSearch,
+                    add,
+                    get_current_temperature
                 ]
             )
         )
@@ -208,6 +265,28 @@ class AssemblyAIStreamingTranscriber:
                     
                     # STEP 4: Send the function's result back to the model.
                     # This call will return the final text response as a stream.
+                    final_response_stream = self.chat.send_message_stream(
+                        content=types.Part.from_tool_response(
+                            name=tool_name,
+                            response={"result": tool_result}
+                        )
+                    )
+                elif tool_name == "webSearch":
+                    # STEP 3: Execute our webSearch function (now synchronous)
+                    tool_result = webSearch(**tool_args)
+                    
+                    # STEP 4: Send the function's result back to the model.
+                    final_response_stream = self.chat.send_message_stream(
+                        content=types.Part.from_tool_response(
+                            name=tool_name,
+                            response={"result": tool_result}
+                        )
+                    )
+                elif tool_name == "add":
+                    # STEP 3: Execute our add function
+                    tool_result = add(**tool_args)
+                    
+                    # STEP 4: Send the function's result back to the model.
                     final_response_stream = self.chat.send_message_stream(
                         content=types.Part.from_tool_response(
                             name=tool_name,
