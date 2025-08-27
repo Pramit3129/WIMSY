@@ -2,8 +2,26 @@
 
 <div align="center">
   <img src="https://img.shields.io/badge/Challenge-In%20Progress-blue?style=for-the-badge" alt="Challenge Status"/>
-  <img src="https://img.shields.io/badge/Days%20Completed-24%2F30-green?style=for-the-badge" alt="Progress"/>
-  <img src="https://img.shields.io/badge/Made%20with-Murf%20AI-orange?style=for-the-badge" alt="Made with Murf AI"/>
+  <img src="https://img.shields.io/badge/Days%20Completed-26%2F30-green?style=for-the-badge" alt="Prog* **Day 25:** 🌦️ **Agent Special Skill – Weather Tool Integration**
+  * Added a real-time weather skill to Wimsy using the OpenWeather API
+  * Users can ask Wimsy about the current weather in any city
+  * The agent fetches live temperature, humidity, wind speed, and more
+  * Weather results are delivered in Wimsy's signature cat-like conversational style
+  * Demo video posted on LinkedIn
+
+* **Day 26:** 🌐 **Agent Special Skill 2 – Web Search & Complete Architecture Refactor**
+  * Added Tavily web search as Wimsy's second special skill for real-time information
+  * Wimsy can now search the web for tourist attractions, events, and travel recommendations
+  * Combined weather + web search to create a comprehensive trip planning agent
+  * **Major Architecture Refactor:** Completely restructured codebase into clean MVC pattern
+  * Created dedicated Controllers, Services, and Tools modules with proper separation of concerns
+  * Eliminated 12+ redundant/unused files for a super clean codebase
+  * Fixed transcription duplication bug for seamless user experience
+  * Optimized dependencies from 33 to 11 essential packages
+  * Added proper .gitignore and production-ready structure
+  * Demo video with both special skills posted on LinkedIn
+
+* **Days 27-30:** Final advanced features and polish coming soon!  <img src="https://img.shields.io/badge/Made%20with-Murf%20AI-orange?style=for-the-badge" alt="Made with Murf AI"/>
   <img src="https://img.shields.io/badge/Transcription-AssemblyAI-purple?style=for-the-badge" alt="AssemblyAI"/>
   <img src="https://img.shields.io/badge/LLM-Gemini--2.0--flash-blue?style=for-the-badge" alt="Gemini LLM"/>
   <img src="https://img.shields.io/badge/Architecture-MVC%20Pattern-red?style=for-the-badge" alt="MVC Architecture"/>
@@ -33,22 +51,27 @@ The goal is to create a voice agent that can:
 - **Streaming TTS:** Murf AI WebSocket integration for real-time text-to-speech
 - **Seamless Audio Playback:** Client-side streaming audio playback as chunks arrive
 - **Complete Voice Pipeline:** End-to-end voice conversation with all components integrated
-- **Agent Persona:** Customizable AI personalities (Pirate, Cowboy, Robot, etc.)
-- **Production Architecture:** Clean MVC pattern with controllers and services separation
+- **Agent Persona:** Customizable AI personalities (WIMSY the Orange Cat trip planner)
+- **Production Architecture:** Clean MVC pattern with controllers, services, and tools separation
 - **Single Application Design:** Unified FastAPI app serving both API and web interface
 - **Session-based Chat History:** Persistent conversation memory across interactions
 - **Modern UI/UX:** Responsive design with real-time feedback and intuitive controls
+- **Special Skills Integration:** Weather data (OpenWeather API) and web search (Tavily API)
+- **Trip Planning Agent:** Combines weather + web search for comprehensive travel recommendations
+- **Super Clean Codebase:** Zero redundancy, minimal dependencies, production-ready structure
 
 ## 🛠️ Built With
 
 * **Backend Framework:** [Python 3](https://www.python.org/) with [FastAPI](https://fastapi.tiangolo.com/)
-* **Architecture:** MVC Pattern with Controllers and Services separation
+* **Architecture:** Clean MVC Pattern with Controllers, Services, and Tools separation
 * **Frontend:** HTML5, CSS3, [JavaScript ES6+](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 * **Template Engine:** [Jinja2](https://jinja.palletsprojects.com/) for server-side rendering
 * **Styling:** [Tailwind CSS](https://tailwindcss.com/) (via CDN) for modern responsive design
 * **Voice Technology:** [Murf AI API](https://murf.ai/api) with WebSocket streaming for Text-to-Speech
 * **Speech Recognition:** [AssemblyAI](https://www.assemblyai.com/) streaming SDK for real-time Speech-to-Text
-* **AI Language Model:** [Google Gemini 2.0 Flash](https://ai.google.dev/) with streaming responses
+* **AI Language Model:** [Google Gemini 2.5 Flash](https://ai.google.dev/) with streaming responses and tool calling
+* **Weather Data:** [OpenWeather API](https://openweathermap.org/api) for real-time weather information
+* **Web Search:** [Tavily API](https://tavily.com/) for real-time web search and information retrieval
 * **Real-time Communication:** WebSockets for live audio streaming and bidirectional communication
 * **Turn Detection:** AssemblyAI's built-in turn detection for conversation flow management
 * **Audio Streaming:** Base64 encoded audio chunks for seamless client-side playback
@@ -65,6 +88,8 @@ To get WIMSY running locally, follow these steps:
 * A Murf AI API key (sign up at [murf.ai](https://murf.ai))
 * An AssemblyAI API key (sign up at [assemblyai.com](https://www.assemblyai.com/))
 * A Google Generative AI API key (sign up at [ai.google.dev](https://ai.google.dev/))
+* An OpenWeather API key (sign up at [openweathermap.org](https://openweathermap.org/api))
+* A Tavily API key (sign up at [tavily.com](https://tavily.com/))
 * Modern web browser with microphone access
 
 ### Installation
@@ -80,6 +105,8 @@ To get WIMSY running locally, follow these steps:
    echo "MURF_AI_API_KEY=your_murf_api_key_here" > backend/.env
    echo "ASSEMBLY_AI_API_KEY=your_assemblyai_api_key_here" >> backend/.env
    echo "GOOGLE_GENAI_API_KEY=your_google_genai_api_key_here" >> backend/.env
+   echo "OPENWEATHER_API_KEY=your_openweather_api_key_here" >> backend/.env
+   echo "TAVILY_API_KEY=your_tavily_api_key_here" >> backend/.env
    ```
 
 3. **Setup and Run**
@@ -296,18 +323,18 @@ To get WIMSY running locally, follow these steps:
 
 ```
 WIMSY/                          # Root directory
-├── backend/                    # Single unified FastAPI application
+├── WIMSY-AI_VOICE_AGENT/      # Single unified FastAPI application (refactored)
 │   ├── controllers/           # 🎮 Route handlers (MVC Controllers)
 │   │   ├── websocket_controller.py   # WebSocket endpoints
-│   │   ├── tts_controller.py         # Text-to-Speech endpoints
-│   │   ├── transcription_controller.py # Audio transcription endpoints
-│   │   └── llm_controller.py         # LLM and chat endpoints
+│   │   └── voice_agent_controller.py # Main voice agent orchestrator
 │   ├── services/              # 🔧 Business logic layer (MVC Services)
-│   │   ├── tts_service.py            # Murf AI TTS integration
-│   │   ├── transcription_service.py  # AssemblyAI integration
-│   │   ├── llm_service.py            # Gemini LLM integration
-│   │   ├── file_service.py           # File upload handling
-│   │   └── history_service.py        # Chat history management
+│   │   ├── assembly_ai_service.py    # AssemblyAI integration
+│   │   ├── gemini_service.py         # Gemini LLM integration
+│   │   └── murf_service.py           # Murf AI TTS integration
+│   ├── tools/                 # 🛠️ Agent special skills
+│   │   ├── weather_tool.py           # OpenWeather API integration
+│   │   ├── web_search_tool.py        # Tavily web search integration
+│   │   └── math_tool.py              # Basic math operations
 │   ├── templates/             # 📄 Jinja2 HTML templates
 │   │   └── index.html                # Main web interface
 │   ├── static/               # 🎨 Static assets served by FastAPI
@@ -315,29 +342,30 @@ WIMSY/                          # Root directory
 │   │   ├── js/                       # JavaScript files
 │   │   └── images/                   # UI assets and images
 │   ├── public/               # 📁 File uploads & temporary storage
-│   ├── utils/                # 🛠️ Utility functions (ready for expansion)
 │   ├── main.py              # 🚀 FastAPI application entry point
 │   ├── api_routes.py        # 🛣️ Main router configuration
-│   ├── models.py            # 📋 Pydantic data models
-│   ├── transciber.py        # 🎤 WebSocket transcription logic
-│   └── requirements.txt     # 📦 Python dependencies
-├── .env                     # 🔐 Environment variables (not in repo)
-├── .gitignore              # 🚫 Git ignore rules
+│   ├── transciber.py        # 🎤 WebSocket transcription logic (refactored)
+│   ├── transciber_original.py # 📦 Original version (backup)
+│   ├── requirements.txt     # 📦 Python dependencies (optimized)
+│   ├── .gitignore          # 🚫 Git ignore rules
+│   ├── REFACTOR_SUMMARY.md # � Architecture documentation
+│   └── CLEANUP_REPORT.md   # 🧹 Cleanup details
+├── .env                     # � Environment variables (not in repo)
 └── README.md               # 📚 Project documentation
 ```
 
 ### 🏗️ **Architecture Highlights:**
 
-- **Enterprise MVC Pattern:** Clean separation between Controllers (routes), Services (business logic), and Models (data)
+- **Clean MVC Pattern:** Proper separation between Controllers (routes), Services (business logic), and Tools (special skills)
+- **Super Clean Codebase:** Eliminated 12+ redundant files, optimized from 33 to 11 essential dependencies
+- **Production-Ready:** Zero redundancy, proper error handling, and scalable architecture
+- **Modular Tools System:** Easy to add new special skills for the agent
 - **Single Application Design:** No separate frontend - everything served by FastAPI for optimal performance
 - **Template-based UI:** Jinja2 templates for server-side rendering with SEO benefits
 - **Optimized Static Serving:** CSS, JS, and images served directly by FastAPI with caching
 - **Microservices-Ready:** Modular services architecture easily adaptable to microservices
 - **Scalable WebSocket Management:** Production-ready concurrent connection handling
 - **Security-First Design:** Built-in rate limiting, input validation, and secure practices
-- **Production Deployment:** Docker-ready with environment-specific configurations
-- **Monitoring & Analytics:** Comprehensive logging, metrics, and health monitoring
-- **Performance Optimized:** Async operations, connection pooling, and intelligent caching
 
 ## 🔮 Future Enhancements (Days 25-30)
 
