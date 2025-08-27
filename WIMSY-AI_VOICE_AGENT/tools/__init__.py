@@ -1,0 +1,1 @@
+# Tools module - Voice Agent Special Skills (Weather, Web Search, Math)
