@@ -1,6 +1,7 @@
 import os
 import requests
 from dotenv import load_dotenv
+import config
 
 load_dotenv()
 
@@ -15,7 +16,8 @@ def get_current_temperature(CityName: str) -> dict:
     Returns:
         A dictionary containing the temperature and unit, e.g., {"temperature": 32, "unit": "Celsius"}.
     """
-    OpenWeatherAPIKEY = os.getenv("OPENWEATHER_API_KEY")
+    # Try to get API key from global store first, then fall back to env var
+    OpenWeatherAPIKEY = config.get_api_key("openweather") or os.getenv("OPENWEATHER_API_KEY")
     
     try:
         if not OpenWeatherAPIKEY:

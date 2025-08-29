@@ -1,6 +1,7 @@
 from fastapi import WebSocket
 from controllers.voice_agent_controller import VoiceAgentController
 from services.assembly_ai_service import AssemblyAIService
+import config
 
 class AssemblyAIStreamingTranscriber:
     def __init__(self, websocket: WebSocket, loop, sample_rate=16000):
@@ -14,8 +15,12 @@ class AssemblyAIStreamingTranscriber:
         self.websocket = websocket
         self.loop = loop
         
-        # Initialize the voice agent controller
-        self.voice_agent_controller = VoiceAgentController(websocket, loop)
+        # Initialize the voice agent controller with API keys
+        self.voice_agent_controller = VoiceAgentController(
+            websocket, 
+            loop,
+            api_keys=config.API_KEYS
+        )
         
         # Get the AssemblyAI client from controller
         self.client = self.voice_agent_controller.client

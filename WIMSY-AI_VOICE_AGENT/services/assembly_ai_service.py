@@ -12,9 +12,13 @@ from assemblyai.streaming.v3 import (
 load_dotenv()
 
 class AssemblyAIService:
-    def __init__(self):
-        """Initialize AssemblyAI service with API key"""
-        self.api_key = os.getenv("ASSEMBLY_AI_API_KEY")
+    def __init__(self, api_key=None):
+        """Initialize AssemblyAI service with API key
+        
+        Args:
+            api_key: The AssemblyAI API key (if None, will fall back to env var)
+        """
+        self.api_key = api_key if api_key else os.getenv("ASSEMBLY_AI_API_KEY")
         aai.settings.api_key = self.api_key
         
     def create_streaming_client(self, websocket, loop, sample_rate=16000):

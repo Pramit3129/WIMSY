@@ -7,9 +7,13 @@ from dotenv import load_dotenv
 load_dotenv()
 
 class MurfService:
-    def __init__(self):
-        """Initialize Murf service with API configuration"""
-        self.api_key = os.getenv("MURF_AI_API_KEY")
+    def __init__(self, api_key=None):
+        """Initialize Murf service with API configuration
+        
+        Args:
+            api_key: The Murf API key (if None, will fall back to env var)
+        """
+        self.api_key = api_key if api_key else os.getenv("MURF_AI_API_KEY")
         self.ws_url = "wss://api.murf.ai/v1/speech/stream-input"
         self.websocket = None
         self.context_id = None

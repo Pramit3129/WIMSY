@@ -1,5 +1,6 @@
 import os
 from dotenv import load_dotenv
+import config
 
 load_dotenv()
 
@@ -17,7 +18,8 @@ def webSearch(query: str) -> list[dict]:
     Returns:
         list[dict]: A list of search results with title, content, and url
     """
-    TavilyAPIKey = os.getenv('TAVILY_API_KEY')
+    # Try to get API key from global store first, then fall back to env var
+    TavilyAPIKey = config.get_api_key("tavily") or os.getenv('TAVILY_API_KEY')
     if not TavilyAPIKey:
         print("Tavily API key not found")
         return [{"error": "Tavily API key not found"}]

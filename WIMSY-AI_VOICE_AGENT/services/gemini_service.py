@@ -6,9 +6,13 @@ from google.genai import types
 load_dotenv()
 
 class GeminiService:
-    def __init__(self):
-        """Initialize Gemini service with API key and system instruction"""
-        self.api_key = os.getenv("GOOGLE_GENAI_API_KEY")
+    def __init__(self, api_key=None):
+        """Initialize Gemini service with API key and system instruction
+        
+        Args:
+            api_key: The Gemini API key (if None, will fall back to env var)
+        """
+        self.api_key = api_key if api_key else os.getenv("GOOGLE_GENAI_API_KEY")
         self.client = genai.Client(api_key=self.api_key)
         
         self.system_instruction = """You are Wimsy, a friendly and helpful Orange cat voice assistant.

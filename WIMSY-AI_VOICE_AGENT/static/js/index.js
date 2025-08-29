@@ -1,11 +1,7 @@
 let audioCtx, source, processor, micStream;
 let isRecording = false;
 let websocket = null;
-const recordButton = document.getElementById('record');
-const micInstruction = document.getElementById('micInstruction');
-const chats = document.querySelector('.chats');
-const echoBotStartButton = document.getElementById('startBtn');
-let sessionId = getSessionId();
+let sessionId;
 
 function getSessionId() {
     const params = new URLSearchParams(window.location.search);
@@ -17,6 +13,143 @@ function getSessionId() {
     }
     return id;
 }
+
+// Wait for DOM to be fully loaded
+document.addEventListener('DOMContentLoaded', function() {
+    const recordButton = document.getElementById('record');
+    const micInstruction = document.getElementById('micInstruction');
+    const chats = document.querySelector('.chats');
+    const echoBotStartButton = document.getElementById('startBtn');
+    const getKeys = document.querySelector('.getKeys');
+    const submitKeys = document.getElementById('submitKeys');
+    const mainBody = document.querySelector('.mainBody');
+    const getKeyForm = document.getElementById('KeyForm');
+    
+    // Use only button click handler instead of form submission
+    if (submitKeys) {
+        console.log("Submit button found, adding click event listener...");
+        
+        submitKeys.addEventListener('click', async () => {
+            console.log("Submit button clicked directly!");
+            console.log("Gathering form data manually...");
+            
+            try {
+                // Get input values directly
+                const geminiKey = document.querySelector('input[name="gemini_api_key"]').value.trim();
+                const murfKey = document.querySelector('input[name="murf_api_key"]').value.trim();
+                const assemblyKey = document.querySelector('input[name="assembly"]').value.trim();
+                const tavilyKey = document.querySelector('input[name="tavily_api_key"]').value.trim();
+                const openWeatherKey = document.querySelector('input[name="openweather_api_key"]').value.trim();
+                
+                // Validate all fields are filled
+                if (!geminiKey || !murfKey || !assemblyKey || !tavilyKey || !openWeatherKey) {
+                    console.error("All fields are required");
+                    submitKeys.textContent = "All fields required";
+                    submitKeys.classList.remove("bg-orange-400");
+                    submitKeys.classList.add("bg-red-500");
+                    setTimeout(() => {
+                        submitKeys.textContent = "Submit";
+                        submitKeys.classList.remove("bg-red-500");
+                        submitKeys.classList.add("bg-orange-400");
+                    }, 2000);
+                    return;
+                }
+                
+                console.log("Input values extracted:", {
+                    geminiKey,
+                    murfKey,
+                    assemblyKey,
+                    tavilyKey,
+                    openWeatherKey
+                });
+                
+                const keys = {
+                    GeminiKey: geminiKey,
+                    MurfKey: murfKey,
+                    AssemblyKey: assemblyKey,
+                    TavilyKey: tavilyKey,
+                    OpenWeatherKey: openWeatherKey,
+                };
+                
+                console.log("Keys to be sent:", keys);
+                console.log("Sending fetch request to /keys...");
+                
+                // Use full URL to avoid any path issues
+                const baseUrl = window.location.origin; 
+                // console.log("Base URL:", baseUrl);
+                
+                // Show loading state
+                submitKeys.textContent = "Processing...";
+                submitKeys.disabled = true;
+
+                const response = await fetch(`${baseUrl}/keys`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(keys)
+                });
+                
+                console.log('Response status:', response.status);
+                
+                if(response.status === 200) {
+                    const data = await response.json();
+                    console.log("API keys submitted successfully:", data);
+                    if(data.accept) {
+                        submitKeys.textContent = "Success!";
+                        submitKeys.classList.remove("bg-orange-400");
+                        submitKeys.classList.add("bg-green-500");
+                        
+                        setTimeout(() => {
+                            getKeys.classList.add('hidden');
+                            mainBody.classList.remove('opacity-20');
+                        }, 1000);
+                    } else {
+                        submitKeys.textContent = "Invalid Keys";
+                        submitKeys.classList.remove("bg-orange-400");
+                        submitKeys.classList.add("bg-red-500");
+                        setTimeout(() => {
+                            submitKeys.textContent = "Submit";
+                            submitKeys.classList.remove("bg-red-500");
+                            submitKeys.classList.add("bg-orange-400");
+                            submitKeys.disabled = false;
+                        }, 2000);
+                    }
+                } else {
+                    // Handle non-200 responses
+                    console.error("Error response:", response.status);
+                    const errorText = await response.text();
+                    console.error("Error details:", errorText);
+                    
+                    submitKeys.textContent = `Error: ${response.status}`;
+                    submitKeys.classList.remove("bg-orange-400");
+                    submitKeys.classList.add("bg-red-500");
+                    setTimeout(() => {
+                        submitKeys.textContent = "Submit";
+                        submitKeys.classList.remove("bg-red-500");
+                        submitKeys.classList.add("bg-orange-400");
+                        submitKeys.disabled = false;
+                    }, 2000);
+                }
+            } catch (error) {
+                console.error("Error in form submission:", error);
+                
+                submitKeys.textContent = "Error!";
+                submitKeys.classList.remove("bg-orange-400");
+                submitKeys.classList.add("bg-red-500");
+                
+                setTimeout(() => {
+                    submitKeys.textContent = "Submit";
+                    submitKeys.classList.remove("bg-red-500");
+                    submitKeys.classList.add("bg-orange-400");
+                    submitKeys.disabled = false;
+                }, 2000);
+            }
+        });
+    }
+
+    // Initialize session
+    sessionId = getSessionId();
 
 function floatTo16BitPCM(float32Array) {
     const buffer = new ArrayBuffer(float32Array.length * 2);
@@ -261,17 +394,19 @@ function displayAIError(errorMessage) {
     }
 }
 
-recordButton.addEventListener('click', () => {
-    if (!isRecording) {
-        startRecording();
-        recordButton.textContent = "Stop Recording";
-        micInstruction.textContent = "Recording...";
-    } else {
-        stopRecording();
-        recordButton.textContent = "Start Recording";
-        micInstruction.textContent = "Stopped.";
-    }
-});
+if (recordButton) {
+    recordButton.addEventListener('click', () => {
+        if (!isRecording) {
+            startRecording();
+            recordButton.textContent = "Stop Recording";
+            micInstruction.textContent = "Recording...";
+        } else {
+            stopRecording();
+            recordButton.textContent = "Start Recording";
+            micInstruction.textContent = "Stopped.";
+        }
+    });
+}
 
 let echoBotStarted = false;
 let audioChunks = [];
@@ -280,7 +415,8 @@ let playheadTime = 0;
 let isPlaying = false;
 let wavHeaderSet = true;
 
-echoBotStartButton.addEventListener('click', () => {
+if (echoBotStartButton) {
+    echoBotStartButton.addEventListener('click', () => {
     if (!echoBotStarted) {
         echoBotStarted = true;
         echoBotStartButton.textContent = 'Stop Bot';
@@ -289,7 +425,7 @@ echoBotStartButton.addEventListener('click', () => {
         params.set("session", sessionId);
         window.history.replaceState({}, "", `${location.pathname}?${params}`);
         micInstruction.textContent = "Bot started. Ready to record.";
-        chats.innerHTML = '';
+        // chats.innerHTML = '';
         let transcriptionDiv = document.getElementById('liveTranscription');
         if (transcriptionDiv) transcriptionDiv.textContent = '';
         audioChunks = [];
@@ -307,7 +443,8 @@ echoBotStartButton.addEventListener('click', () => {
             audioContext = null;
         }
     }
-});
+    });
+}
 
 function handleAudioChunk(audioBase64, chunkNumber) {
     console.log(`✅ Audio chunk #${chunkNumber} received by client. Length: ${audioBase64.length}`);
@@ -436,3 +573,5 @@ function finalizeAudioPlayback(totalChunks) {
         wavHeaderSet = true;
     }, 2000);
 }
+
+}); // End of DOMContentLoaded

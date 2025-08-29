@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WIMSY 😸</title>
+    <title>WIMSY</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <style>
         .fromUser{
@@ -26,7 +26,20 @@
 </head>
 
 <body class="h-screen bg-[#FFF1EB] p-2 overflow-hidden">
-    <div class="mainBody flex h-full px-3">
+
+    <div class="getKeys border-2 border-gray-300 bg-white absolute z-20 left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 p-8 rounded-lg shadow-xl">
+        <h2 class="text-xl font-bold mb-4 text-center text-orange-600">Enter API Keys</h2>
+        <form id="KeyForm" class="flex flex-col gap-4 min-w-[350px]" onsubmit="return false;"> 
+            <input required type="text" name="gemini_api_key" placeholder="Enter Gemini API Key" class="border border-gray-300 rounded px-3 py-2 placeholder:text-sm">
+            <input required type="text" name="murf_api_key" placeholder="Enter Murf AI API Key" class="border border-gray-300 rounded px-3 py-2 placeholder:text-sm">
+            <input required type="text" name="assembly" placeholder="Enter Assembly AI API Key" class="border border-gray-300 rounded px-3 py-2 placeholder:text-sm">
+            <input required type="text" name="tavily_api_key" placeholder="Enter Tavily API Key" class="border border-gray-300 rounded px-3 py-2 placeholder:text-sm">
+            <input required type="text" name="openweather_api_key" placeholder="Enter OpenWeather API Key" class="border border-gray-300 rounded px-3 py-2 placeholder:text-sm">
+            <button type="button" id="submitKeys" class="p-2 text-white font-medium bg-orange-400 rounded hover:bg-orange-500 transition-colors">Submit</button>
+        </form>
+    </div>
+
+    <div class="mainBody flex h-full px-3 opacity-20">
         <nav id="sidebar" class="bg-[#FFDDD5] px-2 sm:px-3 py-5 flex items-center flex-col gap-3 w-[50px] sm:w-[60px] rounded-lg flex-shrink-0">
             <div class="logo flex text-orange-800 font-bold text-xs">
                 <img class="w-4 h-4 sm:w-5 sm:h-5" src="{{ url_for('static', path='images/pets.png') }}" alt="paw">
@@ -52,9 +65,9 @@
                 </div>
                 <div id="record" class="sendMessage flex flex-col items-center justify-center">
                     <div class="flex flex-col items-center ">
-                        <img id="mic" class="h-19 bg-orange-500 p-3 rounded-full cursor-pointer hover:bg-orange-600 transition-colors" 
+                        <img id="mic" class="h-18 border-2 border-orange-600 bg-orange-500 p-3 rounded-full cursor-pointer hover:bg-orange-600 transition-colors" 
                              src="{{ url_for('static', path='images/microphone.png') }}" alt="microphone">
-                        <p id="micInstruction" class="text-xs">Send Voice</p>
+                        <p id="micInstruction" class="text-sm font-medium">Send Voice</p>
                     </div>
                 </div>
             </div>
@@ -62,7 +75,7 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
-    <script src="{{ url_for('static', path='js/index.js') }}" type="module"></script>
+    <script src="{{ url_for('static', path='js/index.js') }}?v={{ range(100000, 999999) | random }}"></script>
 </body>
 
 </html>

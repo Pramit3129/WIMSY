@@ -9,22 +9,24 @@ from tools.web_search_tool import webSearch
 from tools.math_tool import add
 
 class VoiceAgentController:
-    def __init__(self, websocket: WebSocket, loop):
+    def __init__(self, websocket: WebSocket, loop, api_keys=None):
         """Initialize the voice agent controller
         
         Args:
             websocket: WebSocket connection for communication
             loop: Event loop
+            api_keys: Dictionary containing API keys for services
         """
         self.websocket = websocket
         self.loop = loop
         self.murf_context_id = f"wimsy-voice-agent-{int(time.time())}"
         self.audio_listener_task = None
+        self.api_keys = api_keys or {}
         
-        # Initialize services
-        self.assembly_ai_service = AssemblyAIService()
-        self.gemini_service = GeminiService()
-        self.murf_service = MurfService()
+        # Initialize services with API keys if provided
+        self.assembly_ai_service = AssemblyAIService(api_key=self.api_keys.get("assembly"))
+        self.gemini_service = GeminiService(api_key=self.api_keys.get("gemini"))
+        self.murf_service = MurfService(api_key=self.api_keys.get("murf"))
         
         # Create chat session with tools
         self.chat = self.gemini_service.create_chat_session([
