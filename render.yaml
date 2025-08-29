@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: wimsy-voice-agent
+    env: docker
+    plan: free
+    region: oregon
+    rootDir: WIMSY-AI_VOICE_AGENT
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    envVars:
+      - key: PORT
+        value: 8000
+      - key: PYTHONPATH
+        value: /app
+      - key: PYTHONUNBUFFERED
+        value: 1
+    healthCheckPath: /health

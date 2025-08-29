@@ -4,6 +4,7 @@ services:
     env: docker
     plan: free
     region: oregon
+    rootDir: WIMSY-AI_VOICE_AGENT
     dockerfilePath: ./Dockerfile
     dockerContext: .
     envVars:
