@@ -7,7 +7,9 @@ function getSessionId() {
     const params = new URLSearchParams(window.location.search);
     let id = params.get("session");
     if (!id) {
-        id = crypto.randomUUID();
+        id = ([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g, c =>
+          (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)
+        );
         params.set("session", id);
         window.history.replaceState({}, "", `${location.pathname}?${params}`);
     }
@@ -163,6 +165,12 @@ function floatTo16BitPCM(float32Array) {
 }
 
 async function startRecording() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        micInstruction.textContent = 'Microphone not supported in this browser';
+        micInstruction.className = 'text-sm font-medium text-red-600';
+        console.error("navigator.mediaDevices.getUserMedia is not available.");
+        return;
+    }
     try {
         micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch (error) {
@@ -172,7 +180,7 @@ async function startRecording() {
         return;
     }
 
-    websocket = new WebSocket(`ws://${window.location.host}/ws/audio`);
+    websocket = new WebSocket(wsUrl);
 
     websocket.onopen = () => {
         micInstruction.textContent = 'Connected. Recording...';
@@ -420,7 +428,11 @@ if (echoBotStartButton) {
     if (!echoBotStarted) {
         echoBotStarted = true;
         echoBotStartButton.textContent = 'Stop Bot';
-        sessionId = crypto.randomUUID();
+                // Fallback UUID generator for compatibility
+                sessionId = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                    var r = Math.random() * 16 | 0, v = c === 'x' ? r : (r & 0x3 | 0x8);
+                    return v.toString(16);
+                });
         const params = new URLSearchParams(window.location.search);
         params.set("session", sessionId);
         window.history.replaceState({}, "", `${location.pathname}?${params}`);
@@ -575,3 +587,6 @@ function finalizeAudioPlayback(totalChunks) {
 }
 
 }); // End of DOMContentLoaded
+
+const wsProtocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+const wsUrl = wsProtocol + "//" + window.location.host + "/ws/audio";
