@@ -9,19 +9,30 @@
   * Weather results are delivered in Wimsy's signature cat-like conversational style
   * Demo video posted on LinkedIn
 
-* **Day 26:** 🌐 **Agent Special Skill 2 – Web Search & Complete Architecture Refactor**
-  * Added Tavily web search as Wimsy's second special skill for real-time information
-  * Wimsy can now search the web for tourist attractions, events, and travel recommendations
-  * Combined weather + web search to create a comprehensive trip planning agent
-  * **Major Architecture Refactor:** Completely restructured codebase into clean MVC pattern
-  * Created dedicated Controllers, Services, and Tools modules with proper separation of concerns
-  * Eliminated 12+ redundant/unused files for a super clean codebase
-  * Fixed transcription duplication bug for seamless user experience
-  * Optimized dependencies from 33 to 11 essential packages
-  * Added proper .gitignore and production-ready structure
-  * Demo video with both special skills posted on LinkedIn
+* **Day 26:** 🌍 **Agent Special Skill 2 – Web Search & Trip Planning! 🐾**
+  * Added Tavily web search as WIMSY's second special skill for real-time information
+  * WIMSY can now fetch up-to-date info about tourist attractions, activities, and more—making it a truly smart trip planner
+  * Users can ask WIMSY about the weather in any city (OpenWeather API)
+  * WIMSY can search the web for the latest travel info, events, and recommendations (Tavily API)
+  * The agent combines weather and web search to suggest personalized trip plans in its signature orange cat style
+  * Demo video posted on LinkedIn
 
-* **Days 27-30:** Final advanced features and polish coming soon!  <img src="https://img.shields.io/badge/Made%20with-Murf%20AI-orange?style=for-the-badge" alt="Made with Murf AI"/>
+* **Day 27:** 🐱 **Revamp UI & Dynamic API Key Config!**
+  * Major UI revamp for a more user-friendly and flexible experience
+  * Users can now enter their own API keys for Gemini, AssemblyAI, Murf, Tavily, and OpenWeather directly in the UI—no need to edit any .env files!
+  * The chat interface activates only after successful key validation
+  * Improved error handling and visual feedback for onboarding
+  * Demo video posted on LinkedIn
+
+* **Day 28:** 🚀 **Deploy Your AI Voice Agent – WIMSY is Live!**
+  * Deployed WIMSY to the cloud using Render's free tier
+  * WIMSY is now publicly accessible and ready for real-time conversations
+  * Users can enter their own API keys for Gemini, AssemblyAI, Murf, Tavily, and OpenWeather
+  * All features, including trip planning and weather/web search, are available in the live app
+  * Try it now: [https://wimsy-2-ue4h.onrender.com/](https://wimsy-2-ue4h.onrender.com/)
+  * Demo and live link posted on LinkedIn
+
+* **Days 29-30:** Final advanced features and polish coming soon!  <img src="https://img.shields.io/badge/Made%20with-Murf%20AI-orange?style=for-the-badge" alt="Made with Murf AI"/>
   <img src="https://img.shields.io/badge/Transcription-AssemblyAI-purple?style=for-the-badge" alt="AssemblyAI"/>
   <img src="https://img.shields.io/badge/LLM-Gemini--2.0--flash-blue?style=for-the-badge" alt="Gemini LLM"/>
   <img src="https://img.shields.io/badge/Architecture-MVC%20Pattern-red?style=for-the-badge" alt="MVC Architecture"/>
@@ -317,7 +328,53 @@ To get WIMSY running locally, follow these steps:
   * Weather results are delivered in Wimsy’s signature cat-like conversational style
   * Demo video posted on LinkedIn
 
-* **Days 26-30:** Final advanced features and polish coming soon!
+* **Day 26:** 🌍 **Agent Special Skill 2 – Web Search & Trip Planning! 🐾**
+  * Added Tavily web search as WIMSY's second special skill for real-time information
+  * WIMSY can now fetch up-to-date info about tourist attractions, activities, and more—making it a truly smart trip planner
+  * Users can ask WIMSY about the weather in any city (OpenWeather API)
+  * WIMSY can search the web for the latest travel info, events, and recommendations (Tavily API)
+  * The agent combines weather and web search to suggest personalized trip plans in its signature orange cat style
+  * Demo video posted on LinkedIn
+
+* **Day 27:** 🐱 **Revamp UI & Dynamic API Key Config!**
+  * Major UI revamp for a more user-friendly and flexible experience
+  * Users can now enter their own API keys for Gemini, AssemblyAI, Murf, Tavily, and OpenWeather directly in the UI—no need to edit any .env files!
+  * The chat interface activates only after successful key validation
+  * Improved error handling and visual feedback for onboarding
+  * Demo video posted on LinkedIn
+
+* **Day 28:** 🚀 **Deploy Your AI Voice Agent – WIMSY is Live!**
+  * Deployed WIMSY to the cloud using Render's free tier
+  * WIMSY is now publicly accessible and ready for real-time conversations
+  * Users can enter their own API keys for Gemini, AssemblyAI, Murf, Tavily, and OpenWeather
+  * All features, including trip planning and weather/web search, are available in the live app
+  * Try it now: [https://wimsy-2-ue4h.onrender.com/](https://wimsy-2-ue4h.onrender.com/)
+  * Demo and live link posted on LinkedIn
+
+* **Day 29:** 🏁 **Final Documentation & Project Summary**
+  * Comprehensive README update to reflect all features and architecture
+  * Marked project as production-ready with robust error handling and clean codebase
+  * Added detailed summary and description for challenge submission
+  * All features, integrations, and deployment steps are now fully documented
+  * No blog post for today; focus is on finalizing documentation and polish
+
+* **Day 30:** Final advanced features and polish coming soon!
+
+## 🏆 Final Project Summary & Description
+
+**WIMSY** is a production-ready, AI-powered voice agent built over 30 days as part of the Murf AI challenge. The project demonstrates a complete end-to-end voice pipeline, integrating state-of-the-art technologies for speech recognition, text-to-speech, and conversational AI. WIMSY features a modular, scalable architecture using FastAPI and the MVC pattern, with a modern, responsive frontend powered by Tailwind CSS and JavaScript.
+
+Key highlights:
+- Real-time voice streaming and transcription using AssemblyAI
+- Streaming LLM responses with Gemini 2.0 Flash
+- Seamless text-to-speech via Murf AI WebSockets
+- Special skills: weather (OpenWeather API) and web search (Tavily API)
+- Trip planning agent persona with customizable character
+- Dynamic API key management from the UI
+- Unified backend/frontend application for easy deployment
+- Production-grade error handling, session management, and code organization
+
+WIMSY is designed for extensibility, with a clean separation of concerns and modular tools for adding new agent skills. The project is fully documented, easy to set up, and ready for real-world use or further research. All challenge milestones, features, and architectural decisions are captured in this README for future reference and inspiration.
 
 ## 📝 Project Structure
 
