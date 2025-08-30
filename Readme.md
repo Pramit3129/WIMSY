@@ -2,37 +2,9 @@
 
 <div align="center">
   <img src="https://img.shields.io/badge/Challenge-In%20Progress-blue?style=for-the-badge" alt="Challenge Status"/>
-  <img src="https://img.shields.io/badge/Days%20Completed-26%2F30-green?style=for-the-badge" alt="Prog* **Day 25:** 🌦️ **Agent Special Skill – Weather Tool Integration**
-  * Added a real-time weather skill to Wimsy using the OpenWeather API
-  * Users can ask Wimsy about the current weather in any city
-  * The agent fetches live temperature, humidity, wind speed, and more
-  * Weather results are delivered in Wimsy's signature cat-like conversational style
-  * Demo video posted on LinkedIn
+  <img src="https://img.shields.io/badge/Days%20Completed-29%2F30-green?style=for-the-badge" alt="" />
 
-* **Day 26:** 🌍 **Agent Special Skill 2 – Web Search & Trip Planning! 🐾**
-  * Added Tavily web search as WIMSY's second special skill for real-time information
-  * WIMSY can now fetch up-to-date info about tourist attractions, activities, and more—making it a truly smart trip planner
-  * Users can ask WIMSY about the weather in any city (OpenWeather API)
-  * WIMSY can search the web for the latest travel info, events, and recommendations (Tavily API)
-  * The agent combines weather and web search to suggest personalized trip plans in its signature orange cat style
-  * Demo video posted on LinkedIn
-
-* **Day 27:** 🐱 **Revamp UI & Dynamic API Key Config!**
-  * Major UI revamp for a more user-friendly and flexible experience
-  * Users can now enter their own API keys for Gemini, AssemblyAI, Murf, Tavily, and OpenWeather directly in the UI—no need to edit any .env files!
-  * The chat interface activates only after successful key validation
-  * Improved error handling and visual feedback for onboarding
-  * Demo video posted on LinkedIn
-
-* **Day 28:** 🚀 **Deploy Your AI Voice Agent – WIMSY is Live!**
-  * Deployed WIMSY to the cloud using Render's free tier
-  * WIMSY is now publicly accessible and ready for real-time conversations
-  * Users can enter their own API keys for Gemini, AssemblyAI, Murf, Tavily, and OpenWeather
-  * All features, including trip planning and weather/web search, are available in the live app
-  * Try it now: [https://wimsy-2-ue4h.onrender.com/](https://wimsy-2-ue4h.onrender.com/)
-  * Demo and live link posted on LinkedIn
-
-* **Days 29-30:** Final advanced features and polish coming soon!  <img src="https://img.shields.io/badge/Made%20with-Murf%20AI-orange?style=for-the-badge" alt="Made with Murf AI"/>
+  <img src="https://img.shields.io/badge/Made%20with-Murf%20AI-orange?style=for-the-badge" alt="Made with Murf AI"/>
   <img src="https://img.shields.io/badge/Transcription-AssemblyAI-purple?style=for-the-badge" alt="AssemblyAI"/>
   <img src="https://img.shields.io/badge/LLM-Gemini--2.0--flash-blue?style=for-the-badge" alt="Gemini LLM"/>
   <img src="https://img.shields.io/badge/Architecture-MVC%20Pattern-red?style=for-the-badge" alt="MVC Architecture"/>
