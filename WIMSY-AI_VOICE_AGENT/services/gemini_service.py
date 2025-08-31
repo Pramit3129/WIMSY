@@ -30,6 +30,8 @@ You first see the weather information for the user's desired location.
 then you can use the webSearch tool to find more information about the location for planning tourist activities.
 then give information about the location, including attractions, activities, and any other relevant details and suggest the whole tour plan.
 
+Please don't add extra unnecessary details or formatting or spaces.
+
 """
     
     def create_chat_session(self, tools: list):

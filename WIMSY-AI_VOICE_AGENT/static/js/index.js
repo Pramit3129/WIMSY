@@ -379,7 +379,8 @@ function displayAIResponseChunk(chunk) {
 
 function finalizeAIResponse(fullText) {
     if (currentAIResponseDiv) {
-        currentAIResponseDiv.textContent = fullText;
+        // Render Markdown as HTML for bot bubble
+        currentAIResponseDiv.innerHTML = marked.parse(fullText);
         currentAIResponseDiv = null;
         chats.scrollTop = chats.scrollHeight;
     }

@@ -6,21 +6,65 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>WIMSY</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Add marked.js for Markdown rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <style>
-        .fromUser{
+        .fromUser {
             align-self: flex-end;
-            background-color: #fff;
+            background: linear-gradient(135deg, #fff 80%, #ffe5d0 100%);
             max-width: 21rem;
-        }
-        .fromWimsy{
-            align-self: flex-start;
-            background-color:#f0ad9e;
-            max-width: 21rem;
-        }
-        .message{
-            padding: 10px;
-            border-radius: 12px;
+            border-radius: 18px 18px 4px 18px;
+            box-shadow: 0 2px 8px rgba(255, 193, 158, 0.10);
+            padding: 14px 18px;
+            font-size: 1rem;
             font-weight: 500;
+            margin-bottom: 2px;
+            word-break: break-word;
+        }
+        .fromWimsy {
+            align-self: flex-start;
+            background: #f0ad9e;
+            max-width: 21rem;
+            border-radius: 18px 18px 18px 4px;
+            box-shadow: 0 2px 12px rgba(240, 173, 158, 0.18);
+            padding: 13px 21px;
+            font-size: 1.08rem;
+            font-weight: 500;
+            margin-bottom: 8px;
+            word-break: break-word;
+            color: #7a3e00;
+            position: relative;
+            line-height: 1.7;
+            white-space: pre-line;
+        }
+        .fromWimsy:before {
+            content: "🐾";
+            position: absolute;
+            left: -28px;
+            top: 8px;
+            font-size: 1.3rem;
+            opacity: 0.7;
+        }
+        .message {
+            transition: box-shadow 0.2s, background 0.2s;
+        }
+        .fromWimsy strong {
+            color: #d97706;
+            font-weight: bold;
+        }
+        .fromWimsy em {
+            color: #a74600;
+            font-style: italic;
+        }
+        .fromWimsy ul {
+            margin: 0.7em 0 0.7em 1.2em;
+            padding: 0;
+        }
+        .fromWimsy li {
+            margin-bottom: 0.5em;
+        }
+        .fromWimsy br {
+            margin-bottom: 0.7em;
         }
     </style>
 </head>
